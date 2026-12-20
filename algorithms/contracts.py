@@ -14,6 +14,7 @@ class Route:
     cost: int | None
     examined: int
     duration_ns: int
+    visited: tuple[Point, ...] = ()
 
     @property
     def steps(self) -> int | None:

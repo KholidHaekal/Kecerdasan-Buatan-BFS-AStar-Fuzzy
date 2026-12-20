@@ -50,7 +50,7 @@ function modal(t, html) {
 $('help').innerHTML = ic('help');
 $('help').onclick = () => {
   pauseMission();
-  modal('Panduan FireMind', '<p>Tekan <b>Mulai</b> untuk menjalankan misi atau gunakan tombol satu langkah. Pilih BFS untuk langkah tersedikit atau A* untuk biaya terendah. Pilih korban pada peta atau daftar untuk mengubah masukan fuzzy.</p><p>Gunakan Editor untuk mengubah medan. Tombol ulang memulihkan skenario awal dan membuang suntingan. Pilih skenario Dinamis untuk melihat api menyebar.</p><p>Flask memuat konfigurasi awal. Perhitungan berlangsung di browser, termasuk eksperimen. Implementasi Python dan pengujian laporan dilakukan pada tahap berikutnya. Perubahan hilang saat halaman dimuat ulang.</p><p>Desain antarmuka, ilustrasi vektor dan kode prototipe disusun dengan bantuan ChatGPT berdasarkan spesifikasi FireMind Tahap 1 dan 2.</p>')
+  modal('Panduan FireMind', '<p>Tekan <b>Mulai</b> untuk menjalankan misi atau gunakan tombol satu langkah. Pilih BFS untuk langkah tersedikit atau A* untuk biaya terendah. Pilih korban pada peta atau daftar untuk mengubah masukan fuzzy.</p><p>Gunakan Editor untuk mengubah medan. Tombol ulang memulihkan skenario awal dan membuang suntingan. Pilih skenario Dinamis untuk melihat api menyebar.</p><p>Python menjalankan simulasi, penilaian fuzzy dan eksperimen. Setiap tab memiliki misi tersendiri. Perubahan hilang saat halaman dimuat ulang.</p><p>Desain antarmuka, ilustrasi vektor dan kode prototipe disusun dengan bantuan ChatGPT berdasarkan spesifikasi FireMind Tahap 1 dan 2.</p>')
 };
 
 

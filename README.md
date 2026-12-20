@@ -2,7 +2,7 @@
 
 Simulasi robot pemadam kebakaran otonom berbasis web menggunakan algoritma BFS, A*, dan Logika Fuzzy untuk pencarian jalur, penyebaran api, dan penentuan prioritas evakuasi korban. Tugas Besar Praktikum Kecerdasan Buatan.
 
-**Tahap 4 · Kerangka aplikasi.** Flask membaca dan memeriksa konfigurasi, menyajikan antarmuka dan menyediakan data awal. Navigasi, simulasi dan eksperimen saat ini memakai logika JavaScript dari prototipe Tahap 3. Mesin simulasi dan ketiga metode dalam Python akan dikembangkan mulai Tahap 5. Angka waktu pada halaman Eksperimen hanya berlaku untuk pratinjau browser.
+**Tahap 5 · Algoritma Python.** Flask menangani keadaan misi, pemilihan target, perencanaan rute dan pengukuran waktu. Browser mengirimkan aksi serta menampilkan respons di Canvas. Jalankan `app.py` untuk menggunakan versi ini. Berkas HTML dalam `docs/` tetap merupakan prototipe mandiri Tahap 3.
 
 ## Menjalankan di Windows
 
@@ -37,12 +37,23 @@ Buka [FireMind di komputer ini](http://127.0.0.1:5000/). Alamat tersebut hanya m
 | [app.py](app.py) | Satu pintu masuk Flask untuk halaman utama dan `GET /api/config` |
 | [config/](config/) | Parameter misi, peta dan pasangan titik uji |
 | [simulation/environment.py](simulation/environment.py) | Memeriksa format peta, keterjangkauan awal dan parameter |
-| [algorithms/contracts.py](algorithms/contracts.py) | Format hasil pencarian dan prioritas untuk modul Python |
+| [algorithms/contracts.py](algorithms/contracts.py) | Format hasil pencarian, urutan simpul dan prioritas |
 | [experiments/scenarios.py](experiments/scenarios.py) | Validasi pasangan uji dan jumlah pengulangan |
 | [templates/index.html](templates/index.html) | Halaman utama dan konfigurasi awal yang dikirim Flask |
-| [static/css/](static/css/) dan [static/js/](static/js/) | Gaya, ikon, panel simulasi, gambar peta, logika pratinjau, lab dan eksperimen |
-| [tests/](tests/) | Pengujian aplikasi, konfigurasi dan format hasil |
+| [static/css/](static/css/) dan [static/js/](static/js/) | Gaya, ikon, panel simulasi, gambar peta, komunikasi dengan Flask, lab dan eksperimen |
+| [tests/](tests/) | Pengujian algoritma, misi, konfigurasi dan API |
 | [docs/](docs/) | Konsep, rancangan dan prototipe mandiri |
+
+## Alur keputusan di Python
+
+1. [Penyebaran api](simulation/fire.py) menggunakan BFS banyak sumber. Setiap interval hanya satu lapisan menyala. Asap merambat hingga dua langkah melalui lorong. Sel yang dipadamkan menjadi basah dan tidak menyala lagi.
+2. [Fuzzy Mamdani](algorithms/fuzzy.py) menilai kesehatan dan bahaya pada skala 0–100. Tiga himpunan per variabel menghasilkan sembilan aturan. Inferensi memakai minimum, agregasi maksimum dan defuzzifikasi centroid. Skor menentukan prioritas, tanpa mengubah biaya medan. Contoh H = 90 dengan D = 10 dan D = 90 menghasilkan skor sekitar 18,57 dan 81,43.
+3. [BFS](algorithms/bfs.py) memakai antrean FIFO untuk meminimalkan langkah. [A*](algorithms/astar.py) memakai antrean prioritas dengan f = g + h. Setiap langkah mengurangi jarak Manhattan paling banyak satu. Karena setiap langkah menelan setidaknya biaya minimum, jarak Manhattan dikalikan biaya minimum tidak melebihkan biaya sisa pada peta tetap.
+4. [Pengendali](simulation/robot.py) memeriksa kelayakan perjalanan pergi, pengantaran dan cadangan baterai menuju stasiun. Jika skor sama, robot mempertimbangkan biaya rute lalu ID. Ketika akses terputus, robot mendahulukan pemadaman yang dapat membuka jalan. Robot tidak masuk ke sel api aktif.
+5. [Mesin misi](simulation/engine.py) menjalankan satu aksi per detik simulasi. Perubahan medan atau metode membatalkan cache rute. [API Flask](simulation/api.py) menyimpan maksimal 16 misi terakhir di memori proses. Memuat ulang tab membuat misi baru. Menghentikan server menghapus seluruh keadaan misi.
+6. [Eksperimen](experiments/benchmark.py) menjalankan BFS dan A* tanpa cache pada peta acuan, terpisah dari misi. Waktu diukur dengan `perf_counter_ns` dari awal pencarian sampai rute tersusun. Sel awal tidak dikenai biaya. Simpul yang diperiksa mencakup tujuan dan tidak menghitung entri antrean usang. CSV memuat setiap pengulangan, tabel menampilkan waktu rata-rata dalam milidetik.
+
+**Batasan simulasi.** Robot merencanakan rute berdasarkan keadaan saat ini. Robot belum memprediksi gelombang api berikutnya atau merencanakan rangkaian pemadaman untuk membuka beberapa sel sekaligus. Pada skenario dinamis, akses kedua stasiun dapat terputus meski robot masih memiliki air dan baterai. Hasil pemeriksaan fungsi ini perlu dipisahkan dari eksperimen formal Tahap 8.
 
 ## Konfigurasi tanpa mengubah kode
 
@@ -63,10 +74,10 @@ Jalankan pengujian dengan peta bawaan. Satu pengujian memeriksa kesamaan peta de
 
 ## Pustaka dan acuan
 
-[requirements.txt](requirements.txt) mencantumkan versi Flask, NumPy, SciPy, Scikit-Fuzzy, Matplotlib, Packaging dan NetworkX. NetworkX diperlukan oleh modul kontrol Scikit-Fuzzy. Pencarian BFS dan A* ditulis sendiri.
+[requirements.txt](requirements.txt) mencantumkan versi Flask, NumPy, SciPy, Scikit-Fuzzy, Matplotlib, Packaging dan NetworkX. Implementasi pencarian menggunakan pustaka standar Python. NetworkX hanya digunakan pada pengujian pembanding. Scikit-Fuzzy digunakan untuk fungsi keanggotaan dan centroid.
 
 - [Konsep dan spesifikasi](docs/01-spesifikasi-firemind.md)
 - [Perancangan sistem](docs/02-perancangan-sistem-firemind.md)
 - [Prototipe mandiri](docs/03-prototipe-ui-ux-firemind.html) dapat diunduh dan dibuka tanpa server. Perubahan konfigurasi Flask berlaku pada aplikasi di `app.py`.
 
-Acuan proyek mencakup modul praktikum BFS, A*, Fuzzifikasi, panduan tugas besar dan arahan asprak. ChatGPT membantu menyusun rancangan, prototipe, struktur aplikasi, dokumentasi dan pengujian awal. Daftar sumber dan cakupan bantuan AI akan diperbarui sesuai implementasi akhir.
+Acuan proyek mencakup modul praktikum BFS, A*, Fuzzifikasi, panduan tugas besar dan arahan asprak. ChatGPT membantu menyusun rancangan, prototipe, implementasi Python dan JavaScript, dokumentasi serta pengujian algoritma dan integrasi. Daftar sumber dan cakupan bantuan AI akan diperbarui sesuai implementasi akhir.

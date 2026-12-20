@@ -24,7 +24,7 @@ function render() {
  <div class="stack">
  <section class="card pad"><div class="between">${title('route','Pencarian rute')}<span class="mint">${ic('route')}</span></div>
  <div class="seg">${['BFS','A*'].map(m=>`<button class="${method===m?'on':''}" aria-pressed="${method===m}" onclick="changeMethod('${m}')">${m==='BFS'?m:'A* (A-Star)'}</button>`).join('')}</div>
- <div class="hint">${method==='BFS'?'Meminimalkan jumlah langkah.':'Meminimalkan total biaya medan.'}</div><div class="stats" id="metrics"></div></section>
+ <div class="hint">${method==='BFS'?'Meminimalkan jumlah langkah.':'Meminimalkan total biaya medan.'}</div><div class="stats" id="metrics"></div><p class="hint" id="elapsed"></p></section>
  <section class="card ranking"><div class="between cardhead">${title('users','Prioritas korban')}<button class="textbtn" onclick="go(2)">Fuzzy ↗</button></div>
  <div class="between listhead"><span>Korban</span><span>Skor prioritas</span></div><div class="people" id="people"></div><p class="hint">Pilih korban untuk mengatur kesehatan dan tingkat bahaya.</p></section>
  </div></div>`
@@ -78,12 +78,7 @@ function activate(k) {
     return
   }
   if ([0, 24].includes(k % 25) || k < 25 || k >= 600 || k === pos || v || 'ES'.includes(grid[k])) return toast('Sel ini dilindungi.')
-  grid[k] = tool;
-  revision++;
-  plan = decide();
-  record('Peta diubah di ' + coord(k), 'blue');
-  refresh();
-  $('cellInfo').textContent = desc(k)
+  return send('edit', {cell:k, symbol:tool})
 }
 
 function bigMap() {
@@ -93,10 +88,8 @@ function bigMap() {
 }
 
 function changeMethod(m) {
-  method = m;
-  plan = ended ? null : decide();
-  record('Metode rute · ' + m, 'blue');
-  render()
+  pauseMission()
+  return send('method', {method:m})
 }
 
 function layer(n) {
@@ -131,6 +124,7 @@ function refresh() {
     ['Biaya', r?.c ?? '—'],
     ['Simpul', r?.seen.length ?? '—']
   ])
+  $('elapsed').textContent = r ? 'Pencarian Python · ' + r.ms.toFixed(3) + ' ms' : 'Tidak ada rute aktif'
   $('people').innerHTML = rank().map(v => `<button ${v.state?'disabled':''} class="person ${v===plan?.v?'top':''}" onclick="selectVictim(${v.id})"><span class="row">${ic('person',v===plan?.v?'mint':'gold')}Korban ${v.id}</span>${v.state?`<small>${v.state}</small>`:`<span class="meter"><i style="width:${v.p}%;background:${v.p>=65?'#ff8154':v.p>=40?'#ffbf60':'#72a8db'}"></i></span><b>${v.p.toFixed(1).replace('.',',')}</b>`}</button>`).join('')
   $('feed').innerHTML = log.map(([t, s, c]) => `<div class="entry"><i class="dot ${c}"></i><div><time>${t}</time>${s}</div></div>`).join('')
   draw()
