@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FireMind · Simulasi evakuasi</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/firemind.css') }}">
+</head>
+<body>
+<header>
+<div class="container between">
+<div class="logo row">
+<svg viewBox="0 0 40 46" aria-hidden="true">
+<path fill="#ff7338" d="M17 1C20 13 2 17 2 29a18 17 0 0 0 36 0c0-7-4-14-9-18 1 5 0 8-3 9C28 9 22 4 17 1Z"/>
+<path fill="#ffce82" d="M19 20c0 7-9 9-8 16 2 11 18 10 18-1 0-5-5-9-10-15Z"/>
+<path d="M20 30v10m-5-5h10" stroke="#642813" stroke-width="3"/>
+</svg>
+<span>Fire<span>Mind</span>
+</span>
+</div>
+<nav id="nav" aria-label="Halaman utama">
+</nav>
+<div class="row">
+<span class="tag">TAHAP 04 · FLASK</span>
+<button class="flat" title="Panduan penggunaan" id="help" aria-label="Panduan">
+</button>
+</div>
+</div>
+</header>
+<main class="container" id="main">
+</main>
+<footer class="container between">
+<span>FireMind &nbsp; / &nbsp; Praktikum Kecerdasan Buatan</span>
+<span>Pratinjau lokal · Python Flask</span>
+</footer>
+<dialog id="dialog">
+</dialog>
+<div id="note" role="status">
+</div>
+
+<script type="application/json" id="scenario">{{ scenario | tojson }}</script>
+<script defer src="{{ url_for('static', filename='js/ui.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/mission.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/map.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/lab.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/experiments.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/start.js') }}"></script>
+</body>
+</html>

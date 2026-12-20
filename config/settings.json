@@ -1,0 +1,15 @@
+{
+  "costs": {
+    "floor": 1,
+    "wet": 2,
+    "light_smoke": 3,
+    "heavy_smoke": 5,
+    "near_fire": 8
+  },
+  "fire_interval": 3,
+  "time_limit": 600,
+  "battery_capacity": 100,
+  "water_capacity": 100,
+  "water_per_action": 10,
+  "health": [35, 70, 55, 90, 90, 45, 65, 25]
+}

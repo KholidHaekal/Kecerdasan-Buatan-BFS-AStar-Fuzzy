@@ -1,0 +1,73 @@
+'use strict';
+
+function lab() {
+  let v = victims[selected];
+  if (v.state) v = victims.find(x => !x.state)
+  if (!v) {
+    $('body').innerHTML = '<div class="card pad">Semua korban telah ditangani. Ulangi simulasi untuk menguji masukan.</div>';
+    return
+  }
+  selected = v.id - 1
+  $('body').innerHTML = `<div class="labgrid">
+ <div class="stack"><section class="card pad form">${title('lab','Masukan fuzzy')}
+ <select aria-label="Korban" onchange="selectVictim(+this.value)">${victims.filter(x=>!x.state).map(x=>`<option value="${x.id}" ${v===x?'selected':''}>Korban ${x.id} · ${coord(x.k)}</option>`).join('')}</select>
+ ${[['Kesehatan','h'],['Bahaya','d']].map(([t,k])=>`<div><label class="between" for="${k}">${t}<b class="mono" id="${k}Val"></b></label><input oninput="preview()" type="range" id="${k}" min="0" max="100" value="${v[k]}"></div>`).join('')}
+ <button class="primary" onclick="applyF(false)" ${ended?'disabled':''}>Terapkan ke simulasi</button><button onclick="applyF(true)" ${ended?'disabled':''}>Pulihkan nilai simulasi</button>
+ <small id="manual">${v.manual!=null?'Nilai manual aktif':'Menggunakan nilai simulasi'}</small></section>
+ <section class="card pad"><h2>Uji perubahan target</h2><p class="copy" style="margin:12px 0">Contoh terpisah dengan dua korban berjarak sama dan kesehatan 90. Ubah bahaya untuk melihat keputusan pertama.</p><button onclick="pairTest()">Tukar bahaya 4 dan 5</button><p id="pair" class="hint" role="status"></p></section></div>
+ <section class="card"><div class="cardhead">${title('chart','Fungsi keanggotaan')}</div><div id="plots"></div></section>
+ <div class="stack"><section class="card pad"><div class="between"><h2>Prioritas evakuasi</h2><span class="tag">MAMDANI</span></div><div class="big mint" id="score"></div><p class="copy" id="decision"></p></section>
+ <section class="card pad"><h2>Sembilan aturan</h2><div class="rules" id="rules"></div><p class="copy">Baris menunjukkan kesehatan (H), kolom menunjukkan bahaya (D). Sel hijau menandai aturan aktif.</p><p class="hint">AND minimum · Agregasi maksimum · Defuzzifikasi centroid</p></section>
+ <section class="card pad"><h2>Penelusuran rute</h2><p class="copy" style="margin:10px 0">Lihat simpul yang diperiksa oleh ${method} untuk target misi saat ini.</p><button onclick="inspect=true;go(0)">${ic('eye')} Lihat di peta</button></section></div></div>`
+  preview()
+}
+let flip = false
+
+function pairTest() {
+  flip = !flip;
+  let a = flip ? 90 : 10,
+    b = 100 - a;
+  $('pair').textContent = 'D4 = ' + a + ' · D5 = ' + b + ' → Korban ' + (fuzzy(90, a).score > fuzzy(90, b).score ? 4 : 5) + ' dipilih. Skor ' + num(fuzzy(90, a).score) + ' vs ' + num(fuzzy(90, b).score) + '. Uji terpisah dari misi.'
+}
+
+function preview() {
+  let h = +$('h').value,
+    d = +$('d').value,
+    {
+      score,
+      f
+    } = fuzzy(h, d);
+  $('hVal').textContent = h;
+  $('dVal').textContent = d
+  $('score').textContent = num(score) + ' / 100'
+  $('decision').textContent = h === 0 ? 'Kesehatan nol hanya untuk uji fungsi.' : 'Pratinjau skor korban ' + (selected + 1) + '. Perubahan berlaku setelah diterapkan.'
+  let names = ['Rendah', 'Sedang', 'Tinggi'],
+    health = ['Kritis', 'Sedang', 'Sehat']
+  $('rules').innerHTML = ['H / D', ...names].map(x => '<div>' + x + '</div>').join('') + rules.map((row, i) => '<div>' + health[i] + '</div>' + row.map((k, j) => `<div class="${Math.min(mu(h)[i],mu(d)[j])?'live':''}">${names[k]}</div>`).join('')).join('')
+  $('plots').innerHTML = [
+    ['Kesehatan', h],
+    ['Bahaya', d],
+    ['Prioritas', score]
+  ].map(([t, x], i) => `<div class="chart"><div class="between"><b>${t}</b><span class="mono">${num(x)}</span></div><svg viewBox="0 0 380 123" role="img" aria-label="Grafik ${t}"><g stroke="#364559"><path d="M28 13H368M28 54H368M28 95H368M28 13V95"/></g>
+ ${i===2?'<polygon fill="#58dec039" points="28,95 '+Array.from({length:101},(_,u)=>(28+3.4*u)+','+(95-82*Math.max(...mu(u).map((m,j)=>Math.min(m,f[j]))))).join(' ')+' 368,95"/>':''}
+ ${['28,13 96,13 198,95','96,95 198,13 300,95','198,95 300,13 368,13'].map((p,j)=>`<polyline fill="none" points="${p}" stroke="${['#65baff','#ffc366','#ff8149'][j]}" stroke-width="2.5"/>`).join('')}
+ <path stroke="white" stroke-dasharray="4 3" d="M${28+x*3.4} 5v92"/><g fill="#aab9cb" font-size="11" text-anchor="middle"><text x="11" y="18">1</text><text x="11" y="97">0</text>${[0,20,50,80,100].map(n=>`<text x="${28+3.4*n}" y="112">${n}</text>`).join('')}</g></svg><div class="between muted">${(i?names:health).map((n,j)=>`<span class="${['blue','gold','hot'][j]}">● ${n}</span>`).join('')}</div></div>`).join('')
+}
+
+function applyF(restore) {
+  let v = victims[selected];
+  if (!restore && !+$('h').value) return toast('Gunakan H di atas nol untuk korban hidup.')
+  if (restore) {
+    v.h = v.original ?? v.h;
+    delete v.original;
+    delete v.manual
+  } else {
+    v.original ??= v.h;
+    v.h = +$('h').value;
+    v.manual = +$('d').value
+  }
+  plan = decide();
+  record('Prioritas korban ' + v.id + ' diperbarui.', 'gold');
+  go(0);
+  toast('Nilai ' + (restore ? 'dipulihkan' : 'diterapkan') + ' · ' + (plan?.name || 'Tidak ada rute'))
+}
