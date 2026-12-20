@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FireMind · Simulasi evakuasi</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1017;--panel:#131b26;--line:#273241;--muted:#a1afc0;--orange:#ff854c;--mint:#56e0bc;--blue:#6abaff;--gold:#ffc366;--ink:#f4f7fb;--mono:Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Arial,sans-serif}button,select,input{font:inherit;color:inherit;accent-color:var(--orange)}button,select{cursor:pointer;border:1px solid #344152;border-radius:9px;background:#1a2431;padding:9px 13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}button:hover,select:hover{background:#273547;border-color:#52657b}button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #85cfff;outline-offset:2px}button.primary{background:#ff7539;color:#190d05;border-color:#ff9257;font-weight:700}button.primary:hover{background:#ff915b}button.flat{background:none;border-color:transparent;color:var(--muted);padding:6px}button.flat:hover{color:white;background:#243245}
+svg.ic{width:18px;height:18px;flex:none;vertical-align:middle}h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,2vw,32px);letter-spacing:-1px}h2{font-size:16px;letter-spacing:-.25px}h3{font-size:14px}small,.muted{font-size:12px;color:var(--muted)}.row,.between,.title{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.wrap{flex-wrap:wrap}.mono{font:600 13px var(--mono);font-variant-numeric:tabular-nums}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;font-weight:700;color:var(--muted)}.mint{color:var(--mint)}.hot{color:var(--orange)}.blue{color:var(--blue)}.gold{color:var(--gold)}
+header{background:#101620;border-bottom:1px solid var(--line)}.container{width:min(1460px,95%);margin:auto}header .container{min-height:68px}.logo{font-size:23px;font-weight:750;letter-spacing:-.9px;gap:8px}.logo svg{width:33px}.logo span span{color:var(--orange)}nav{display:flex;align-self:stretch;gap:8px}nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--muted);font-size:14px;padding:4px 18px 1px}nav button.on{color:var(--orange);border-color:var(--orange);background:linear-gradient(transparent,#ff702510)}.tag{border:1px solid #354155;color:#bccbdd;background:#1c2735;padding:4px 9px;border-radius:6px;font-size:11px;font-weight:650;letter-spacing:.4px}.pill{font-size:12px;border-radius:30px;color:var(--mint);padding:4px 10px;background:#16322f;display:inline-flex;align-items:center;gap:6px;font-weight:600}.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.pagehead{margin:22px 0 19px}.board{display:grid;grid-template-columns:minmax(250px,1fr) minmax(410px,2.14fr) minmax(292px,1.13fr);gap:16px;align-items:stretch}.stack{display:flex;flex-direction:column;gap:16px;min-width:0}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;overflow:hidden;min-width:0}.pad{padding:18px}.cardhead{padding:16px 18px;min-height:56px;border-bottom:1px solid var(--line)}.title .ic{color:var(--muted)}.widget{background:#0f1720;border:1px solid #2b3646;border-radius:10px;padding:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:15px}.stats>div+div{border-left:1px solid var(--line);padding-left:14px}.stats b{display:block;font-size:21px;font-variant-numeric:tabular-nums}.stats small{display:block}.robotart{background:radial-gradient(ellipse at 50% 75%,#293747,transparent 70%),linear-gradient(#101822,#121a25);display:grid;place-items:center;position:relative;overflow:hidden}.robotart>svg{display:block;width:100%;height:clamp(128px,17vh,184px)}.meter{height:6px;background:#2a3544;border-radius:8px;overflow:hidden;margin:9px 0 15px}.meter i{display:block;height:100%;border-radius:8px;transition:width .2s}.mission{border-top:1px solid var(--line);padding-top:13px}.events{flex:1;display:flex;flex-direction:column}.feed{height:0;min-height:138px;flex:1;overflow:auto;padding:0 17px}.entry{display:flex;gap:10px;padding:13px 0;font-size:13px;border-bottom:1px solid var(--line)}.entry time{display:block;font:11px var(--mono);color:var(--muted);margin-bottom:3px}.entry .dot{margin-top:5px;flex-shrink:0}
+.mapcard{display:flex;flex-direction:column;background:#111a25}.mapcard .cardhead{padding:12px 16px}.tool{padding:7px}.tool.on,.seg .on,.toolset .on{color:var(--orange);background:#3b291f;border-color:#93502e}.mapZone{position:relative;display:flex;align-items:center;justify-content:center;background-color:#0c131d;background-image:radial-gradient(#263345 1px,transparent 1px);background-size:17px 17px;flex:1;padding:14px 8px;overflow:auto}.mapZone canvas{display:block;width:min(100%,clamp(440px,56vh,660px));aspect-ratio:1;cursor:crosshair;touch-action:manipulation;border-radius:7px;box-shadow:0 6px 20px #0006}.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 16px;padding:11px 7px;color:#c8d2de;font-size:12px}.legend span{display:flex;align-items:center;gap:5px}.legend svg.ic{width:15px;height:15px}.controls{padding:14px 16px;border-top:1px solid var(--line);gap:7px;flex-wrap:wrap}.controls button{padding:9px 10px}.controls .primary{min-width:100px}.timer{display:flex;align-items:center;gap:7px;font:600 19px var(--mono);letter-spacing:.3px}.controls select{padding:8px}.seg{display:flex;background:#0c131d;border-radius:9px;padding:3px;border:1px solid var(--line);margin-top:14px}.seg button{flex:1;border-color:transparent;background:none;color:var(--muted);padding:7px}.seg .on{background:#293545;color:white;border-color:#3c4a5b}.hint{margin-top:10px;font-size:12px;color:var(--muted)}
+.ranking{flex:1}.ranking .cardhead{padding:13px 16px}.people{padding:4px 12px 10px}.person{display:grid;grid-template-columns:1.3fr 1fr 42px;gap:10px;align-items:center;width:100%;background:none;border:1px solid transparent;padding:8px 9px;text-align:left;font-size:13px;font-weight:500}.person.top{background:#17342f;border-color:#295648;color:var(--mint)}.person:hover{background:#263446}.person .meter{height:5px;margin:0}.person b{text-align:right;font:600 13px var(--mono)}.person .row{gap:6px}.person .ic{width:15px}.listhead{padding:12px 21px 4px;color:var(--muted);font-size:12px}.ranking .hint{margin:0 18px 15px}.textbtn{background:none;padding:0;border:0;color:var(--orange);font-size:13px}.textbtn:hover{background:none;color:#ffae80}
+footer{padding:15px 0 22px;color:#90a0b5;font-size:12px}.toolset{display:grid;gap:8px;margin:15px 0}.toolset button{justify-content:flex-start}.form{display:grid;gap:14px}.form input,.form select{width:100%}.form label{display:block;margin-bottom:6px}.form input{margin:6px 0}.chart svg{width:100%;display:block}.chart{padding:12px 18px}.chart+.chart{border-top:1px solid var(--line)}.labgrid{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:16px}.big{font-size:39px;font-weight:700;letter-spacing:-1px}.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;font-size:11px;margin:14px 0}.rules div{background:#202b39;padding:9px 2px;text-align:center;border-radius:4px}.rules .live{background:#194739;color:var(--mint);outline:1px solid var(--mint)}.copy{line-height:1.65;color:#bdcada;font-size:13px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}td,th{text-align:right;padding:12px 16px;border-bottom:1px solid var(--line)}th{background:#182231;color:#afbed1;font-weight:600}td:first-child,th:first-child{text-align:left}dialog{color:inherit;background:var(--panel);border:1px solid #42526a;border-radius:16px;padding:24px;width:min(450px,93%)}dialog::backdrop{background:#050911bc;backdrop-filter:blur(4px)}dialog p{margin:13px 0}#note{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#233347;color:white;padding:12px 17px;border-radius:10px;box-shadow:0 4px 20px #05081080;max-width:90%;z-index:3}#note:empty{display:none}[hidden]{display:none!important}
+@media(min-width:1100px) and (max-height:850px){header .container{min-height:56px}.pagehead{margin:12px 0}.person{padding:6px 8px}.pad{padding:14px}.cardhead,.ranking .cardhead{min-height:47px;padding:10px 14px}.mapZone{padding:9px}.controls{padding:10px}.robotart>svg{height:132px}.stats{margin-top:9px}.hint{margin-top:6px}}
+@media(max-width:1099px){.board{grid-template-columns:minmax(0,1fr) 300px}.left{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:1fr 1fr}.labgrid{grid-template-columns:1fr 1fr}.labgrid>.stack:last-child{grid-column:1/-1}.mapZone canvas{width:min(100%,560px)}nav button{padding-inline:9px}nav{gap:2px}.container{width:96%}.pagehead{flex-wrap:wrap}}
+@media(max-width:800px){.board,.labgrid{display:flex;flex-direction:column}.left{order:3;display:flex}.container{width:94%}header .container{flex-wrap:wrap;padding-top:10px}nav{width:100%;order:3;justify-content:space-between;overflow:auto}nav button{font-size:12px;padding:10px 4px}nav button .ic{display:none}.pagehead{margin:14px 0}.pagehead .row{flex-wrap:wrap}.mapcard .cardhead{padding:9px}.controls{padding:10px}.controls .row{gap:6px}.timer{font-size:16px}.mapZone{padding:8px}.feed{height:190px}.legend{gap:6px 11px}.title{gap:6px}.editor .left{order:-1}.toolset{grid-template-columns:1fr 1fr}.editor .events{display:none}.tag{font-size:10px}.editor .toolset button{padding:8px}.cardhead{padding:12px}.controls .primary{min-width:84px}.controls button{padding:8px}.pad{padding:15px}footer{flex-wrap:wrap}}
+.mapcard:fullscreen .mapZone canvas{width:min(95vw,calc(100vh - 222px))}.mapcard:fullscreen{overflow:auto}
+@media(max-width:480px){.controls{justify-content:center}.mapcard .cardhead .row{gap:4px}.mapcard .tool{padding:6px}.mapcard .title small{font-size:11px}.mapcard .title h2{font-size:14px}.logo{font-size:20px}nav button{font-size:11px}.person{padding:10px}.pagehead>.row:last-child{width:100%}.pagehead select{flex:1;min-width:0}}
+</style>
+</head>
+<body>
+<header><div class="container between"><div class="logo row"><svg viewBox="0 0 40 46" aria-hidden="true"><path fill="#ff7338" d="M17 1C20 13 2 17 2 29a18 17 0 0 0 36 0c0-7-4-14-9-18 1 5 0 8-3 9C28 9 22 4 17 1Z"/><path fill="#ffce82" d="M19 20c0 7-9 9-8 16 2 11 18 10 18-1 0-5-5-9-10-15Z"/><path d="M20 30v10m-5-5h10" stroke="#642813" stroke-width="3"/></svg><span>Fire<span>Mind</span></span></div><nav id="nav" aria-label="Halaman utama"></nav><div class="row"><span class="tag">PROTOTIPE · 03</span><button class="flat" title="Panduan penggunaan" id="help" aria-label="Panduan"></button></div></div></header>
+<main class="container" id="main"></main>
+<footer class="container between"><span>FireMind &nbsp; / &nbsp; Praktikum Kecerdasan Buatan</span><span>Prototipe antarmuka · Data simulasi lokal</span></footer>
+<dialog id="dialog"></dialog><div id="note" role="status"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),paths={
+grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+edit:'M4 20l4-1L21 6l-3-3L5 16zM14 7l3 3M12 20h9',
+lab:'M9 3h6M10 3v7L4 20q0 1 2 1h12q2 0 2-1l-6-10V3M8 14h8',
+chart:'M4 3v17h17M9 16v-5m5 5V6m5 10V9',
+help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 1-1 2m0 3h.01',
+robot:'M5 7h14q2 0 2 2v9H3V9q0-2 2-2M12 7V3H9M8 12v2m8-2v2M1 11v4m22-4v4',
+map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15',
+route:'M6 9a3 3 0 1 1 0-6 3 3 0 0 1 0 6ZM18 21a3 3 0 1 1 0-6 3 3 0 0 1 0 6ZM9 6h8a3 3 0 0 1 0 6H7a3 3 0 0 0 0 6h8',
+users:'M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 4q6 4 0 7m1 3q4 1 4 6',
+person:'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M5 21v-2a7 6 0 1 1 14 0v2Z',
+water:'M12 2Q5 11 5 15a7 7 0 0 0 14 0q0-4-7-13Z',
+battery:'M2 6h17v12H2zM22 10v4M6 10v4m4-4v4m4-4v4',
+activity:'M2 12h5l3-9 4 18 3-9h5',layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2',
+play:'M6 3v18l14-9z',pause:'M8 5v14M16 5v14',step:'M5 5l10 7-10 7zM19 5v14',reset:'M3 4v6h6M3 10a9 9 0 1 1 1 7',
+flame:'M12 2C13 8 4 10 5 16a7 7 0 0 0 14-1q0-4-3-7l-2 3q2-5-2-9Z',
+cross:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',close:'M6 6l12 12M18 6L6 18',
+download:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',expand:'M3 9V3h6M15 3h6v6M3 15v6h6M15 21h6v-6',wall:'M2 5h20v14H2zM2 12h20M12 5v7m-5 0v7m10-7v7',eye:'M2 12Q12-3 22 12 12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0'
+}
+const ic=(k,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="${k==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
+const iconBtn=(i,t,f,on=false)=>`<button title="${t}" aria-label="${t}" class="tool ${on?'on':''}" onclick="${f}">${ic(i)}</button>`;
+const title=(i,t)=>`<h2 class="title">${ic(i)}${t}</h2>`
+const clock=n=>[Math.floor(n/60),n%60].map(v=>String(v).padStart(2,'0')).join(':')
+const num=n=>n.toLocaleString('id-ID',{maximumFractionDigits:2})
+let notice;function toast(t){$('note').textContent=t;clearTimeout(notice);notice=setTimeout(()=>$('note').textContent='',3000)}
+function modal(t,html){$('dialog').innerHTML=`<div class="between"><h2>${t}</h2>${iconBtn('close','Tutup',"$('dialog').close()")}</div><div class="copy">${html}</div>`;$('dialog').showModal()}
+$('help').innerHTML=ic('help');$('help').onclick=()=>{pauseMission();modal('Panduan FireMind','<p>Tekan <b>Mulai</b> untuk menjalankan misi atau gunakan tombol satu langkah. Pilih BFS untuk langkah tersedikit atau A* untuk biaya terendah. Pilih korban pada peta atau daftar untuk mengubah masukan fuzzy.</p><p>Gunakan Editor untuk mengubah medan. Tombol ulang memulihkan skenario awal dan membuang suntingan. Pilih skenario Dinamis untuk melihat api menyebar.</p><p>Ini prototipe HTML lokal. Perhitungan berlangsung di browser, termasuk eksperimen. Implementasi Python dan pengujian laporan dilakukan pada tahap berikutnya. Perubahan hilang saat halaman dimuat ulang.</p><p>Desain antarmuka, ilustrasi vektor dan kode prototipe disusun dengan bantuan ChatGPT berdasarkan spesifikasi FireMind Tahap 1 dan 2.</p>')};
+
+const blueprint=["#########################","#.#.....#.......#.....#.#","##F#....#.......#....#F##","#.~.....#.......#.....~.#","#...1.......2.......3...#","#.......#.......#.......#","#.......#.......#.......#","#.......#.......#.......#","####.#######.#######.####","#.......#.......#.......#","#.......#.~~~~~.#.......#","#.......#.......#.......#","#...S.4.....E.....5.S...#","#.......#.......#.......#","#.......#.~~~~~.#.......#","#.......#.......#.......#","####.#######.#######.####","#.......#.......#.......#","#.......#.......#.......#","#.......#.......#.......#","#...6.......7.......8...#","#.......#.......#.....~.#","#.......#.......#....#F##","#.......#.......#.....#.#","#########################"];
+const art=`<svg viewBox="0 0 300 166" role="img" aria-label="Robot pemadam beroda rantai dengan meriam air">
+<defs>
+<linearGradient id="paint" x2="0" y2="1"><stop stop-color="#ffb764"/><stop offset=".55" stop-color="#ff7328"/><stop offset="1" stop-color="#c53d0c"/></linearGradient>
+<linearGradient id="steel" x2=".3" y2="1"><stop stop-color="#a4b6c7"/><stop offset=".4" stop-color="#445469"/><stop offset="1" stop-color="#182230"/></linearGradient>
+<pattern id="floor" width="38" height="19" patternUnits="userSpaceOnUse"><path d="M0 9.5 19 0 38 9.5 19 19Z" stroke="#405264" stroke-width=".6" fill="none"/></pattern>
+<g id="track"><path fill="url(#steel)" d="M0 4L22-6h103l6 26-22 12H0Z"/><rect y="2" x="-8" width="132" height="36" rx="17" fill="#0a0f16" stroke="#455365" stroke-width="5" stroke-dasharray="6 3"/><rect y="8" x="0" width="116" height="24" rx="12" fill="#1c2735" stroke="#070c12" stroke-width="4"/>
+${[12,35,58,81,104].map(x=>`<circle cx="${x}" cy="20" r="9" fill="url(#steel)" stroke="#0b1119" stroke-width="2"/><circle cx="${x}" cy="20" r="4.5" fill="#151e2b"/><circle cx="${x}" cy="20" r="2" fill="#8994a1"/>`).join('')}</g>
+</defs>
+<path d="M0 75h300v91H0z" fill="url(#floor)" opacity=".55"/><ellipse cx="148" cy="125" rx="106" ry="27" fill="#090e15" opacity=".82"/>
+<g transform="translate(6 -5)">
+<use href="#track" transform="translate(112 93) skewY(-9) scale(.91 1)"/>
+<path d="M64 83L185 62l49 24v30l-120 24-50-24Z" fill="#18212d" stroke="#455164"/>
+<path d="M63 75l111-19 61 26-121 24Z" fill="#ff9e4a"/><path d="M114 106l121-24-4 26-117 24Z" fill="#c54a17"/><path d="M63 75l51 31v26l-51-31Z" fill="#98401c"/>
+<path d="M120 101l101-20 4-10-36-15-83 15Z" fill="#374355"/>
+<path d="M72 67l107-18 31 15-103 23Z" fill="#ffb66e"/><path d="M107 87l103-23v26l-104 21Z" fill="url(#paint)"/><path d="M72 67l35 20v24L72 91Z" fill="#c4531d"/>
+<path d="M81 76v13m6-10v14m6-10v13m6-10v13" stroke="#381e1a" stroke-width="3"/>
+<path d="M116 91l24-5v13l-24 5Z" fill="#101b29"/><path d="M119 95l17-4m-17 8 17-4" stroke="#718094" stroke-width="2"/>
+<text x="150" y="100" transform="skewY(-12)" font-family="Arial" font-weight="900" font-size="14" fill="#fff" dy="27">FM-01</text>
+<path d="M207 74l25 10-3 17-23-10Z" fill="#293747" stroke="#566575"/><path d="M211 80l16 7-1 6-16-7Z" fill="#94f6ff" stroke="#5cdcff" stroke-width="2"/>
+<use href="#track" transform="translate(58 118) skewY(-10)"/>
+<path d="M48 119l13-11 109-20 20 9-129 24Z" fill="url(#paint)" stroke="#ff9948"/><path d="M48 119l13 2 129-24v5L58 126Z" fill="#974324"/>
+<path d="M89 67V28" stroke="#8796a5" stroke-width="3"/><path d="M89 33V19" stroke="#b7c4d4" stroke-width="1.5"/>
+<path d="M111 61V49h20v12" fill="#293749"/><rect x="113" y="42" width="16" height="12" rx="4" fill="#ff5335"/><rect x="116" y="44" width="7" height="7" rx="2" fill="#ffc090"/>
+<ellipse cx="157" cy="64" rx="29" ry="10" fill="#202733"/><ellipse cx="157" cy="60" rx="26" ry="9" fill="url(#steel)"/>
+<path d="M140 61V42l13-10 18 3 6 22-12 9h-18Z" fill="url(#paint)" stroke="#bc4c1e"/>
+<g transform="rotate(-16 158 42)"><rect x="154" y="33" width="73" height="17" rx="4" fill="url(#steel)" stroke="#0f1722"/><rect x="173" y="31" width="24" height="21" rx="4" fill="url(#paint)"/><path d="M180 32v20m8-20v20" stroke="#a93f0b" stroke-width="3"/><rect x="218" y="29" width="20" height="25" rx="5" fill="url(#steel)"/><ellipse cx="237" cy="41" rx="7" ry="12" fill="#121a25" stroke="#718091" stroke-width="3"/></g>
+<circle cx="154" cy="47" r="13" fill="#ec6927"/><circle cx="154" cy="47" r="9" fill="url(#steel)"/><circle cx="154" cy="47" r="4" fill="#141d28"/>
+</g></svg>`;
+const base=[35,70,55,90,90,45,65,25],E=312,stations=[304,320],xy=k=>[k%25,Math.floor(k/25)],coord=k=>'('+xy(k).join(', ')+')',dist=(a,b)=>Math.abs(a%25-b%25)+Math.abs(Math.floor(a/25)-Math.floor(b/25)),near=k=>[k-25,k+1,k+25,k-1].filter(j=>j>=0&&j<625&&dist(k,j)===1)
+let grid,victims,fire,smoke,pos,time,battery,water,load,log,plan,running=false,timer,rate=1,method='A*',scene=0,page=0,tool='#',inspect=false,heat=false,selected=3,ended='',results=[],revision=0,focusMode=false
+const clamp=x=>Math.max(0,Math.min(1,x)),mu=x=>[clamp((50-x)/30),clamp(1-Math.abs(x-50)/30),clamp((x-50)/30)],rules=[[2,2,2],[1,1,2],[0,1,2]]
+function fuzzy(h,d){
+ const a=mu(h),b=mu(d),f=[0,0,0];rules.forEach((row,i)=>row.forEach((v,j)=>f[v]=Math.max(f[v],Math.min(a[i],b[j]))))
+ let mass=0,sum=0
+ for(let x=0;x<=1000;x++){let r=Math.max(...mu(x/10).map((u,i)=>Math.min(u,f[i])))*(x===0||x===1000?.5:1);mass+=r;sum+=r*x/10}
+ return {score:sum/mass,f}
+}
+const flames=()=>grid.flatMap((c,k)=>c==='F'?[k]:[])
+function update(){
+ fire=flames();smoke=Array(625).fill(0)
+ for(const k of fire)for(const j of near(k))if(grid[j]!=='#'){smoke[j]=2;for(const l of near(j))if(grid[l]!=='#'&&!smoke[l])smoke[l]=1}
+ for(let v of victims){
+ v.d=v.manual??Math.min(100,Math.max(0,100-20*Math.min(...fire.map(k=>dist(k,v.k))))+15*smoke[v.k]);v.p=fuzzy(v.h,v.d).score}
+}
+const cost=k=>smoke[k]===2?8:smoke[k]?3:grid[k]==='~'?2:1
+function search(s,t,alg=method){
+ let start=performance.now(),queue=[[s,0,0]],g=new Map([[s,0]]),parent=[],seen=[],path=[]
+ while(queue.length){
+ if(alg==='A*')queue.sort((a,b)=>a[2]-b[2])
+ let [u,w]=queue.shift();if(w!==g.get(u))continue;seen.push(u)
+ if(u===t){for(let k=t;k!==undefined;k=parent[k])path.unshift(k);break}
+ for(let k of near(u)){if('#F'.includes(grid[k]))continue
+ let val=w+(alg==='A*'?cost(k):1)
+ if(val<(g.get(k)??Infinity)){g.set(k,val);parent[k]=u;queue.push([k,val,val+dist(k,t)])}}
+ }
+ return {path,seen,n:path.length-1,c:path.length?path.slice(1).reduce((a,k)=>a+cost(k),0):Infinity,ms:performance.now()-start}
+}
+const choose=(s,list)=>list.map(k=>search(s,k)).filter(r=>r.n>=0).sort((a,b)=>a.n-b.n)[0]
+function rank(){return victims.slice().sort((a,b)=>Number(!!a.state)-Number(!!b.state)||b.p-a.p||a.route.c-b.route.c||a.id-b.id)}
+function decide(){
+ update()
+ for(let v of victims)v.route=search(pos,v.k)
+ let tasks=[]
+ if(load){let r=search(pos,E);if(r.n>=0)tasks.push({name:'Zona evakuasi',r,type:'drop',need:r.n})}
+ else for(let v of rank().filter(v=>!v.state&&v.route.n>=0)){
+ let back=search(v.k,E),reserve=choose(E,stations)
+ if(back.n>=0&&reserve)tasks.push({name:'Korban '+v.id,r:v.route,v,type:'pick',need:v.route.n+back.n+reserve.n})}
+ const fires=tasks.length&&tasks.some(t=>t.need<=100)?[]:fire.flatMap(k=>near(k).filter(j=>!'F#'.includes(grid[j])).map(j=>({name:'Api '+coord(k),k,r:search(pos,j),type:'fire',reserve:choose(j,stations)}))).filter(t=>t.r.n>=0&&t.reserve).sort((a,b)=>a.r.c-b.r.c)
+ for(let t of fires){t.need=t.r.n+t.reserve.n;tasks.push(t)}
+ let refill=choose(pos,stations)
+ for(let task of tasks){
+ if(task.need>100)continue
+ if(task.need<=battery&&(task.type!=='fire'||water>=10))return task
+ if(refill&&refill.n<=battery&&(battery<100||water<10))return {name:'Stasiun isi ulang',r:refill,type:'refill'}
+ }
+ return null
+}
+function record(t,c='mint'){log.unshift([clock(time),t,c]);log.length=Math.min(40,log.length)}
+function reset(){
+ pauseMission();grid=blueprint.join('').split('');if(scene)grid[77]='.'
+ victims=base.map((h,i)=>({id:i+1,h,k:grid.indexOf(String(i+1)),state:''}));pos=E;time=0;load=null;ended='';log=[];battery=100;water=100;revision++;results=[]
+ plan=decide();record('Peta '+(scene?'dinamis':'acuan')+' dimuat.','blue');record('Fuzzy memilih '+plan.name+' sebagai target awal.','hot');record('Rute '+method+' siap · '+plan.r.n+' langkah.');render()
+}
+function pauseMission(){clearInterval(timer);running=false;if($('play'))buttons()}
+function play(){if(ended)return;if(running)pauseMission();else{running=true;timer=setInterval(tick,1000/rate);buttons()}}
+function tick(){
+ if(ended)return
+ time++
+ if(time%3===0){
+ let spread=new Set(fire.flatMap(near).filter(k=>!('#~ESF'.includes(grid[k]))))
+ for(let j of spread)grid[j]='F'
+ if(spread.size){revision++;record('Api menyebar ke '+spread.size+' sel.','hot')}
+ update()
+ for(let v of victims)if(!v.state){if(v.original!=null)v.original=Math.max(1,v.original-[0,2,5][smoke[v.k]]);v.h=Math.max(0,v.h-[0,2,5][smoke[v.k]]);if(grid[v.k]==='F'||!v.h){v.state='Gugur';record('Korban '+v.id+' gugur.','hot')}}
+ }
+ const prev=plan?.name
+ plan=decide()
+ if(grid[pos]==='F')ended='Robot terkena api'
+ else if(!plan)ended='Tidak ada aksi yang layak'
+ else if(plan.r.n){pos=plan.r.path[1];battery--}
+ else if(plan.type==='pick'){load=plan.v;load.state='Diangkut';record('Korban '+load.id+' dijemput.')}
+ else if(plan.type==='drop'){load.state='Selamat';record('Korban '+load.id+' selamat.');load=null}
+ else if(plan.type==='refill'){water=battery=100;record('Air dan baterai terisi penuh.','blue')}
+ else{grid[plan.k]='~';revision++;water-=10;record('Api dipadamkan.','blue')}
+ plan=decide()
+ if(!fire.length&&victims.every(v=>v.state&&v!==load))ended='Semua target ditangani'
+ if(time>=600&&!ended)ended='Batas waktu tercapai'
+ if(ended){pauseMission();let n=saved();ended=(n===8&&!fire.length?'Berhasil':n?'Berhasil sebagian':'Gagal')+' · '+ended;record(ended,'hot');plan=null}
+ else if(plan&&prev!==plan.name)record('Target baru · '+plan.name,'gold')
+ refresh()
+}
+function saved(){return victims.filter(v=>v.state==='Selamat').length}
+
+const tabs=['Simulasi','Editor peta','Lab algoritma','Eksperimen']
+function go(p){pauseMission();page=p;render()}
+function render(){
+ $('nav').innerHTML=tabs.map((t,i)=>`<button class="${page===i?'on':''}" ${page===i?'aria-current="page"':''} onclick="go(${i})">${ic(['grid','edit','lab','chart'][i])}${t}</button>`).join('')
+ $('main').innerHTML=`<div class="between pagehead"><div class="row"><h1>${['Simulasi evakuasi','Editor peta','Laboratorium algoritma','Eksperimen pencarian'][page]}</h1><span id="status"></span></div><div class="row">${page<2?`<select aria-label="Skenario" onchange="scene=+this.value;reset()"><option value="0">Gedung A · Acuan</option><option value="1" ${scene?'selected':''}>Gedung A · Dinamis</option></select><button onclick="reset()">${ic('reset')} Ulang</button>`:`<button onclick="go(0)">${ic('map')} Kembali ke simulasi</button>`}</div></div><div id="body"></div>`
+ if(page===2)return lab()
+ if(page===3)return experiment()
+ $('body').innerHTML=`<div class="board ${page?'editor':''}">
+ <div class="stack left">
+ ${page?`<section class="card pad">${title('edit','Alat penyunting')}<div class="toolset">${[['#','wall','Tembok'],['F','flame','Api'],['~','water','Lantai basah'],['.','grid','Lantai biasa']].map(([s,i,n])=>`<button class="${s===tool?'on':''}" onclick="tool='${s}';render()">${ic(i)}${n}</button>`).join('')}</div><p class="copy">Pilih alat, lalu tekan sel di peta. Lantai biasa menghapus rintangan. Korban, robot, tepi, dan stasiun dilindungi.</p><button style="width:100%;margin-top:14px" class="primary" onclick="go(0)">Gunakan peta</button><p class="hint">Perubahan berlaku sampai simulasi diulang.</p></section>`:`<section class="card"><div class="between cardhead">${title('robot','Unit robot')}<span class="tag mono">FM-01</span></div><div class="robotart">${art}</div><div id="unit" class="pad"></div></section>`}
+ <section class="card events"><div class="between cardhead">${title('activity','Log aktivitas')}<span class="mint">${ic('activity')}</span></div><div id="feed" class="feed"></div></section></div>
+ <section class="card mapcard" id="mapcard">
+ <div class="between cardhead"><div class="title">${title('map','Peta misi')} <small class="mono">25 × 25</small></div><div class="row">${iconBtn('eye','Tampilkan simpul yang diperiksa','layer(0)',inspect)}${iconBtn('layers','Tampilkan tingkat bahaya','layer(1)',heat)}${iconBtn('expand','Perbesar peta','bigMap()')}</div></div>
+ <div class="mapZone"><canvas id="map" width="1250" height="1250" tabindex="0" aria-label="Peta 25 kali 25. Gunakan tombol panah dan Enter untuk memilih sel."></canvas></div>
+ <div class="legend">${[['robot','Robot','hot'],['person','Korban','gold'],['flame','Api','hot'],['water','Isi ulang','blue'],['cross','Evakuasi','mint'],['route','Rute','mint']].map(([i,t,c])=>`<span>${ic(i,c)}${t}</span>`).join('')}</div>
+ <div class="between controls">${page?'<span id="cellInfo" class="mono">Pilih sel untuk menyunting</span>':`<div class="timer">${ic('clock','muted')}<span id="time"></span><small>/ 10:00</small></div><div class="row"><select aria-label="Kecepatan simulasi" onchange="rate=+this.value;if(running){pauseMission();play()}">${[.5,1,2,4,8].map(n=>`<option ${n===rate?'selected':''} value="${n}">${n}×</option>`).join('')}</select><button id="step" title="Satu langkah" aria-label="Satu langkah" onclick="tick()">${ic('step')}</button><button class="primary" id="play" onclick="play()"></button></div>`}</div></section>
+ <div class="stack">
+ <section class="card pad"><div class="between">${title('route','Pencarian rute')}<span class="mint">${ic('route')}</span></div>
+ <div class="seg">${['BFS','A*'].map(m=>`<button class="${method===m?'on':''}" aria-pressed="${method===m}" onclick="changeMethod('${m}')">${m==='BFS'?m:'A* (A-Star)'}</button>`).join('')}</div>
+ <div class="hint">${method==='BFS'?'Meminimalkan jumlah langkah.':'Meminimalkan total biaya medan.'}</div><div class="stats" id="metrics"></div></section>
+ <section class="card ranking"><div class="between cardhead">${title('users','Prioritas korban')}<button class="textbtn" onclick="go(2)">Fuzzy ↗</button></div>
+ <div class="between listhead"><span>Korban</span><span>Skor prioritas</span></div><div class="people" id="people"></div><p class="hint">Pilih korban untuk mengatur kesehatan dan tingkat bahaya.</p></section>
+ </div></div>`
+ let m=$('map');m.onclick=e=>activate(cell(e));m.onpointermove=e=>{let k=cell(e);m.title=desc(k);if(page)$('cellInfo').textContent=m.title}
+ m.onkeydown=e=>{let d={ArrowUp:-25,ArrowDown:25,ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();if(near(cursor).includes(cursor+d))cursor+=d;draw()}if(e.key==='Enter')activate(cursor)}
+ m.onfocus=m.onblur=()=>requestAnimationFrame(draw);refresh()
+}
+let cursor=E
+function cell(e){let b=$('map').getBoundingClientRect();return Math.floor((e.clientX-b.left)*25/b.width)+25*Math.floor((e.clientY-b.top)*25/b.height)}
+function desc(k){return coord(k)+' · '+(k===pos?'Robot':({'#':'Tembok','F':'Api aktif','S':'Stasiun','E':'Evakuasi','~':'Lantai basah'})[grid[k]]||'Lantai')+('#F'.includes(grid[k])?'':' · Biaya '+cost(k))}
+function activate(k){
+ if(ended)return toast('Ulangi simulasi untuk memulai misi baru.')
+ let v=victims.find(v=>v.k===k&&!v.state)
+ if(!page){if(v)selectVictim(v.id);else toast(desc(k));return}
+ if([0,24].includes(k%25)||k<25||k>=600||k===pos||v||'ES'.includes(grid[k]))return toast('Sel ini dilindungi.')
+ grid[k]=tool;revision++;plan=decide();record('Peta diubah di '+coord(k),'blue');refresh();$('cellInfo').textContent=desc(k)
+}
+function bigMap(){if(!$('mapcard').requestFullscreen)return toast('Layar penuh tidak tersedia.');if(document.fullscreenElement)document.exitFullscreen();else $('mapcard').requestFullscreen().catch(()=>toast('Layar penuh tidak tersedia.'))}
+function changeMethod(m){method=m;plan=ended?null:decide();record('Metode rute · '+m,'blue');render()}
+function layer(n){if(n)heat=!heat;else inspect=!inspect;let b=$('mapcard').querySelectorAll('.tool')[n];b.classList.toggle('on',n?heat:inspect);draw();toast((n?'Peta bahaya':'Simpul diperiksa')+((n?heat:inspect)?' aktif':' disembunyikan'))}
+function buttons(){
+ $('step').disabled=running||!!ended;$('play').disabled=!!ended;$('play').innerHTML=ic(running?'pause':'play')+(running?'Jeda':'Mulai')
+ $('time').textContent=clock(time)
+ $('status').innerHTML='<span class="pill"><i class="dot"></i>'+(ended?'Selesai':running?'Berjalan':time?'Dijeda':'Siap')+'</span>'
+}
+const stats=a=>a.map(([t,n])=>`<div><small>${t}</small><b>${n}</b></div>`).join('')
+function refresh(){
+ let r=plan?.r
+ if(!page){
+ buttons()
+ $('unit').innerHTML=[['battery','Baterai',battery,'mint'],['water','Tangki air',water,'blue']].map(([i,n,v,c])=>`<div class="between"><span class="row">${ic(i,c)}${n}</span><b class="mono ${c}">${v}%</b></div><div class="meter"><i style="width:${v}%;background:var(--${c})"></i></div>`).join('')+`<div class="mission"><div class="between"><small>Target saat ini</small><b class="mint">${plan?.name||'—'}</b></div><div class="stats">${stats([['Selamat',saved()+'<small style="display:inline"> / 8</small>'],['Sel api',fire.length],['Gugur',victims.filter(v=>v.state==='Gugur').length]])}</div></div>`
+ }
+ $('metrics').innerHTML=stats([['Langkah',r?.n??'—'],['Biaya',r?.c??'—'],['Simpul',r?.seen.length??'—']])
+ $('people').innerHTML=rank().map(v=>`<button ${v.state?'disabled':''} class="person ${v===plan?.v?'top':''}" onclick="selectVictim(${v.id})"><span class="row">${ic('person',v===plan?.v?'mint':'gold')}Korban ${v.id}</span>${v.state?`<small>${v.state}</small>`:`<span class="meter"><i style="width:${v.p}%;background:${v.p>=65?'#ff8154':v.p>=40?'#ffbf60':'#72a8db'}"></i></span><b>${v.p.toFixed(1).replace('.',',')}</b>`}</button>`).join('')
+ $('feed').innerHTML=log.map(([t,s,c])=>`<div class="entry"><i class="dot ${c}"></i><div><time>${t}</time>${s}</div></div>`).join('')
+ draw()
+}
+function selectVictim(i){selected=i-1;go(2)}
+function draw(){
+ if(!$('map'))return
+ let ctx=$('map').getContext('2d'),C=k=>[k%25*50+25,Math.floor(k/25)*50+25]
+ function box(x,y,w,h,c,r=0){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+ function dot(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+ function glow(x,y,r,c){let a=ctx.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,c);a.addColorStop(1,'transparent');dot(x,y,r,a)}
+ function label(x,y,s,c,size=24){ctx.fillStyle=c;ctx.font='bold '+size+'px Segoe UI,Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,x,y)}
+ function line(a,b,c,w){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}
+ box(0,0,1250,1250,'#111d2a')
+ grid.forEach((s,k)=>{
+ let [x,y]=C(k),wall=s==='#'
+ box(x-24,y-24,48,48,wall?'#48576b':s==='~'?'#1b4361':smoke[k]===2?'#503533':smoke[k]?'#39323a':'#1b2838',wall?4:1)
+ if(wall){box(x-23,y-23,46,5,'#67798b',2);box(x-23,y+15,46,8,'#2b3748');if(k%4===0){dot(x-14,y-9,2,'#293749');dot(x+14,y+6,2,'#293749')}}
+ if(s==='~')for(let dy of [-7,6])line([x-11,y+dy],[x+11,y+dy],'#4682ad',3)
+ if(!wall&&heat){let d=Math.min(...fire.map(j=>dist(k,j)));box(x-24,y-24,48,48,'rgba(248,79,38,'+Math.max(0,.64-.105*d)+')')}
+ })
+ if(inspect)for(let k of plan?.r.seen||[]){let [x,y]=C(k);box(x-21,y-21,42,42,'#50aaff45',5);dot(x,y,4,'#79baff')}
+ let path=plan?.r.path||[]
+ ctx.lineCap='round';ctx.lineJoin='round'
+ if(path.length){ctx.beginPath();path.forEach((k,i)=>i?ctx.lineTo(...C(k)):ctx.moveTo(...C(k)));ctx.strokeStyle='#0d514d';ctx.lineWidth=16;ctx.stroke();ctx.setLineDash([18,14]);ctx.strokeStyle='#5dffcf';ctx.lineWidth=7;ctx.stroke();ctx.setLineDash([])}
+ for(let k of [E,...stations]){let [x,y]=C(k),c=k===E?'#4be6b0':'#68bfff';glow(x,y,70,c+'50');box(x-23,y-23,46,46,c,10);box(x-20,y-20,40,40,'#122538',8)
+ if(k===E){box(x-13,y-4,26,8,c);box(x-4,y-13,8,26,c)}else{ctx.save();ctx.translate(x,y);ctx.fillStyle=c;ctx.fill(new Path2D('M0 -16 Q-23 12 0 15 Q23 12 0 -16'));ctx.restore()}}
+ for(let k of fire){let [x,y]=C(k);glow(x,y,99,'#ff4613dc');ctx.save();ctx.translate(x,y);ctx.fillStyle='#ff552b';ctx.fill(new Path2D('M-6 -36 C0 -12 -30 -13 -25 11 C-21 37 22 38 26 9 Q30 -8 13 -23 Q14 -10 8 -8 Q13 -25 -6 -36'));ctx.fillStyle='#ffcc54';ctx.fill(new Path2D('M0 -13 C-1 0 -18 5 -12 18 C-7 29 11 28 14 16 Q17 5 0 -13'));dot(-23,-22,3,'#ffb441');dot(18,-32,2,'#ffd79b');ctx.restore()}
+ for(let v of victims)if(!v.state){let [x,y]=C(v.k),active=v===plan?.v,c=active?'#70ffce':'#ffca72'
+ glow(x,y,55,active?'#32edb478':'#ffbb4033');if(active){dot(x,y,35,c);dot(x,y,32,'#1b423d')}
+ dot(x,y,23,c);dot(x,y,20,active?'#144138':'#463527');dot(x,y-7,6.5,c);box(x-11,y+2,22,11,c,5);dot(x+20,y-19,14,'#111923');label(x+20,y-19,v.id,c,22)}
+ let [x,y]=C(pos);glow(x,y,65,'#fe783c60');ctx.save();ctx.translate(x,y)
+ for(let dx of [-27,14]){box(dx,-24,13,48,'#090f15',4);for(let i=-19;i<22;i+=8)box(dx+1,i,11,4,'#748294',1)}
+ box(-17,-25,34,50,'#ff762d',7);box(-13,-19,26,16,'#222b36',5);box(-9,-15,18,6,'#a6f8ff',2);dot(0,9,10,'#572c1e');dot(0,9,7,'#ffbf67');if(load)label(0,8,load.id,'#131a22',16);ctx.restore()
+ if(document.activeElement===$('map')){let [a,b]=C(cursor);ctx.strokeStyle='white';ctx.lineWidth=4;ctx.strokeRect(a-22,b-22,44,44)}
+ if(ended){box(45,542,1160,166,'#09131af5',22);label(625,592,ended,'#fff',35);label(625,652,saved()+' dari 8 korban selamat · '+clock(time),'#72e9c7',30)}
+}
+
+function lab(){
+ let v=victims[selected];if(v.state)v=victims.find(x=>!x.state)
+ if(!v){$('body').innerHTML='<div class="card pad">Semua korban telah ditangani. Ulangi simulasi untuk menguji masukan.</div>';return}
+ selected=v.id-1
+ $('body').innerHTML=`<div class="labgrid">
+ <div class="stack"><section class="card pad form">${title('lab','Masukan fuzzy')}
+ <select aria-label="Korban" onchange="selectVictim(+this.value)">${victims.filter(x=>!x.state).map(x=>`<option value="${x.id}" ${v===x?'selected':''}>Korban ${x.id} · ${coord(x.k)}</option>`).join('')}</select>
+ ${[['Kesehatan','h'],['Bahaya','d']].map(([t,k])=>`<div><label class="between" for="${k}">${t}<b class="mono" id="${k}Val"></b></label><input oninput="preview()" type="range" id="${k}" min="0" max="100" value="${v[k]}"></div>`).join('')}
+ <button class="primary" onclick="applyF(false)" ${ended?'disabled':''}>Terapkan ke simulasi</button><button onclick="applyF(true)" ${ended?'disabled':''}>Pulihkan nilai simulasi</button>
+ <small id="manual">${v.manual!=null?'Nilai manual aktif':'Menggunakan nilai simulasi'}</small></section>
+ <section class="card pad"><h2>Uji perubahan target</h2><p class="copy" style="margin:12px 0">Bandingkan korban 4 dan 5 pada peta awal. Keduanya sehat dan berjarak enam langkah. Ubah bahaya untuk melihat keputusan pertama.</p><button onclick="pairTest()">Tukar bahaya 4 dan 5</button><p id="pair" class="hint" role="status"></p></section></div>
+ <section class="card"><div class="cardhead">${title('chart','Fungsi keanggotaan')}</div><div id="plots"></div></section>
+ <div class="stack"><section class="card pad"><div class="between"><h2>Prioritas evakuasi</h2><span class="tag">MAMDANI</span></div><div class="big mint" id="score"></div><p class="copy" id="decision"></p></section>
+ <section class="card pad"><h2>Sembilan aturan</h2><div class="rules" id="rules"></div><p class="copy">Baris menunjukkan kesehatan (H), kolom menunjukkan bahaya (D). Sel hijau menandai aturan aktif.</p><p class="hint">AND minimum · Agregasi maksimum · Defuzzifikasi centroid</p></section>
+ <section class="card pad"><h2>Penelusuran rute</h2><p class="copy" style="margin:10px 0">Lihat simpul yang diperiksa oleh ${method} untuk target misi saat ini.</p><button onclick="inspect=true;go(0)">${ic('eye')} Lihat di peta</button></section></div></div>`
+ preview()
+}
+let flip=false
+function pairTest(){flip=!flip;let a=flip?90:10,b=100-a;$('pair').textContent='D4 = '+a+' · D5 = '+b+' → Korban '+(flip?4:5)+' dipilih. Skor '+num(fuzzy(90,a).score)+' vs '+num(fuzzy(90,b).score)+'. Uji terpisah dari misi.'}
+function preview(){
+ let h=+$('h').value,d=+$('d').value,{score,f}=fuzzy(h,d);$('hVal').textContent=h;$('dVal').textContent=d
+ $('score').textContent=num(score)+' / 100'
+ $('decision').textContent=h===0?'Kesehatan nol hanya untuk uji fungsi.':'Pratinjau skor korban '+(selected+1)+'. Perubahan berlaku setelah diterapkan.'
+ let names=['Rendah','Sedang','Tinggi'],health=['Kritis','Sedang','Sehat']
+ $('rules').innerHTML=['H / D',...names].map(x=>'<div>'+x+'</div>').join('')+rules.map((row,i)=>'<div>'+health[i]+'</div>'+row.map((k,j)=>`<div class="${Math.min(mu(h)[i],mu(d)[j])?'live':''}">${names[k]}</div>`).join('')).join('')
+ $('plots').innerHTML=[['Kesehatan',h],['Bahaya',d],['Prioritas',score]].map(([t,x],i)=>`<div class="chart"><div class="between"><b>${t}</b><span class="mono">${num(x)}</span></div><svg viewBox="0 0 380 123" role="img" aria-label="Grafik ${t}"><g stroke="#364559"><path d="M28 13H368M28 54H368M28 95H368M28 13V95"/></g>
+ ${i===2?'<polygon fill="#58dec039" points="28,95 '+Array.from({length:101},(_,u)=>(28+3.4*u)+','+(95-82*Math.max(...mu(u).map((m,j)=>Math.min(m,f[j]))))).join(' ')+' 368,95"/>':''}
+ ${['28,13 96,13 198,95','96,95 198,13 300,95','198,95 300,13 368,13'].map((p,j)=>`<polyline fill="none" points="${p}" stroke="${['#65baff','#ffc366','#ff8149'][j]}" stroke-width="2.5"/>`).join('')}
+ <path stroke="white" stroke-dasharray="4 3" d="M${28+x*3.4} 5v92"/><g fill="#aab9cb" font-size="11" text-anchor="middle"><text x="11" y="18">1</text><text x="11" y="97">0</text>${[0,20,50,80,100].map(n=>`<text x="${28+3.4*n}" y="112">${n}</text>`).join('')}</g></svg><div class="between muted">${(i?names:health).map((n,j)=>`<span class="${['blue','gold','hot'][j]}">● ${n}</span>`).join('')}</div></div>`).join('')
+}
+function applyF(restore){
+ let v=victims[selected];if(!restore&&!+$('h').value)return toast('Gunakan H di atas nol untuk korban hidup.')
+ if(restore){v.h=v.original??v.h;delete v.original;delete v.manual}
+ else{v.original??=v.h;v.h=+$('h').value;v.manual=+$('d').value}
+ plan=decide();record('Prioritas korban '+v.id+' diperbarui.','gold');go(0);toast('Nilai '+(restore?'dipulihkan':'diterapkan')+' · '+(plan?.name||'Tidak ada rute'))
+}
+const tests=[[312,104],[312,520],[304,320],[259,265],[112,512]]
+function experiment(){
+ $('body').innerHTML=`<section class="card"><div class="between cardhead wrap"><div><h2>Perbandingan BFS dan A*</h2><p class="hint">5 pasangan titik · 10 pengulangan per metode · 100 pencarian</p></div><div class="row wrap"><button id="csv" onclick="download()">${ic('download')} Ekspor CSV</button><button class="primary" onclick="run()">${ic('play')} Jalankan uji</button></div></div>
+ <div class="pad"><div class="widget copy">Uji memakai peta acuan Tahap 2 yang dibekukan. Perubahan editor tidak memengaruhi uji. Waktu berasal dari JavaScript di browser dan dapat dibulatkan menjadi nol. Gunakan hasil Python untuk laporan akhir.</div></div>
+ <div id="comparison"></div><div class="tablewrap"><table><thead><tr>${['Kasus','Awal → tujuan','Metode','Langkah','Biaya','Simpul','Rerata (ms)','Rute'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody id="tt"></tbody></table></div></section>`
+ report()
+}
+function run(){
+ const old=[grid,smoke];results=[]
+ try{grid=blueprint.join('').split('');smoke=Array(625).fill(0)
+ for(let k of flames())for(let j of near(k))if(grid[j]!=='#'){smoke[j]=2;for(let l of near(j))if(grid[l]!=='#'&&!smoke[l])smoke[l]=1}
+ tests.forEach(([s,t],i)=>['BFS','A*'].forEach(m=>{let reps=Array.from({length:10},()=>search(s,t,m));results.push({i,m,s,t,reps,...reps[0],avg:reps.reduce((a,r)=>a+r.ms,0)/10})}))
+ }finally{[grid,smoke]=old}
+ report();toast('100 pencarian selesai')
+}
+function report(){
+ $('csv').disabled=!results.length
+ $('tt').innerHTML=results.length?results.map((r,j)=>`<tr><td>P${r.i+1}</td><td>${coord(r.s)} → ${coord(r.t)}</td><td class="${j%2?'mint':'blue'}">${r.m}</td><td>${r.n}</td><td>${r.c}</td><td>${r.seen.length}</td><td>${r.avg.toFixed(4)}</td><td><button class="textbtn" onclick="routeInfo(${j})">Lihat ↗</button></td></tr>`).join(''):tests.map(([s,t],i)=>`<tr><td>P${i+1}</td><td>${coord(s)} → ${coord(t)}</td><td colspan="6">Belum diuji</td></tr>`).join('')
+ if(results.length)$('comparison').innerHTML=`<div class="pad"><h2>Biaya perjalanan</h2><p class="hint">Biru untuk BFS · Hijau untuk A*</p>${tests.map((_,i)=>`<div class="row" style="margin-top:10px"><b>P${i+1}</b><div style="flex:1">${results.slice(i*2,i*2+2).map((r,j)=>`<div class="row"><i style="width:${90*r.c/Math.max(...results.map(x=>x.c))}%;height:7px;border-radius:6px;background:var(--${j?'mint':'blue'})"></i><span class="mono">${r.c}</span></div>`).join('')}</div></div>`).join('')}</div>`
+}
+function routeInfo(j){let r=results[j];modal('P'+(r.i+1)+' · '+r.m,'<p>'+r.path.map(coord).join(' → ')+'</p><p>'+r.n+' langkah · Biaya '+r.c+' · '+r.seen.length+' simpul diperiksa</p>')}
+function download(){
+ let csv=['skenario,versi,kasus,metode,ulangan,langkah,biaya,simpul,waktu_ms,rute',...results.flatMap(r=>r.reps.map((a,j)=>['acuan','UI03','P'+(r.i+1),r.m,j+1,a.n,a.c,a.seen.length,a.ms.toFixed(6),'"'+a.path.map(coord).join(' -> ')+'"'].join(',')))].join('\r\n')
+ let a=document.createElement('a');a.download='FireMind-prototipe.csv';a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+reset()
+</script>
+</body>
+</html>
