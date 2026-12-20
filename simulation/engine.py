@@ -8,7 +8,7 @@ from algorithms import SEARCH
 from algorithms.contracts import Point
 from algorithms.fuzzy import priority
 from . import fire
-from .environment import SIZE
+from .environment import SIZE, validate_map
 from .robot import choose_action
 
 
@@ -45,6 +45,8 @@ class Mission:
                         for i, h in enumerate(self.settings["health"], 1)]
         self.method = method
         self.time = 0
+        self.revision = 0
+        self.moves = self.travel_cost = self.refills = self.extinguished = 0
         self.cargo = None
         self.ended = ""
         self.plan = None
@@ -63,8 +65,11 @@ class Mission:
         self.water = self.settings["water_capacity"]
 
     def rebuild(self):
+        self.revision += 1
         self.fires = fire.sources(self.cells)
         self.smoke = fire.smoke_map(self.cells)
+        self.danger = {p: fire.danger(p, self.fires, self.smoke)
+                       for p, tile in self.cells.items() if tile != "#"}
         self.weights = fire.weights(self.cells, self.smoke, self.settings["costs"])
         self.routes = {}
 
@@ -82,7 +87,7 @@ class Mission:
             if v.state:
                 continue
             v.danger = (v.manual if v.manual is not None else
-                        fire.danger(v.point, self.fires, self.smoke))
+                        self.danger[v.point])
             result = priority(v.id, v.health, v.danger)
             v.score, v.active = result.score, result.active_rules
 
@@ -108,6 +113,11 @@ class Mission:
             raise ValueError("Sel ini dilindungi.")
         if symbol not in ("#", "F", "~", "."):
             raise ValueError("Jenis medan tidak dikenal.")
+        if self.time == 0:
+            # Validasi salinan agar suntingan yang ditolak tidak mengubah misi.
+            trial = self.cells.copy()
+            trial[point] = symbol
+            validate_map(["".join(trial[x, y] for x in range(SIZE)) for y in range(SIZE)])
         self.cells[point] = symbol
         self.rebuild()
         self.record(f"Peta diubah di {point}.", "blue")
@@ -163,6 +173,8 @@ class Mission:
         task = self.plan
         if task.route.steps:
             self.pos = task.route.path[1]
+            self.moves += 1
+            self.travel_cost += self.weights[self.pos]
             self.battery -= 1
         elif task.action == "pick":
             self.cargo = self.victims[task.target - 1]
@@ -173,9 +185,11 @@ class Mission:
             self.record(f"Korban {self.cargo.id} selamat.")
             self.cargo = None
         elif task.action == "refill":
+            self.refills += 1
             self.refill()
             self.record("Air dan baterai terisi penuh.", "blue")
         elif task.action == "fire":
+            self.extinguished += 1
             self.cells[task.target] = "~"
             self.water -= self.settings["water_per_action"]
             self.rebuild()

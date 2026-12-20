@@ -19,6 +19,7 @@ const $ = id => document.getElementById(id),
     play: 'M6 3v18l14-9z',
     pause: 'M8 5v14M16 5v14',
     step: 'M5 5l10 7-10 7zM19 5v14',
+    redo: 'M21 4v6h-6M21 10a9 9 0 1 0-1 7',
     reset: 'M3 4v6h6M3 10a9 9 0 1 1 1 7',
     flame: 'M12 2C13 8 4 10 5 16a7 7 0 0 0 14-1q0-4-3-7l-2 3q2-5-2-9Z',
     cross: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
@@ -36,6 +37,7 @@ const num = n => n.toLocaleString('id-ID', {
   maximumFractionDigits: 2
 })
 let notice;
+$('note').textContent = ''
 
 function toast(t) {
   $('note').textContent = t;
@@ -50,7 +52,7 @@ function modal(t, html) {
 $('help').innerHTML = ic('help');
 $('help').onclick = () => {
   pauseMission();
-  modal('Panduan FireMind', '<p>Tekan <b>Mulai</b> untuk menjalankan misi atau gunakan tombol satu langkah. Pilih BFS untuk langkah tersedikit atau A* untuk biaya terendah. Pilih korban pada peta atau daftar untuk mengubah masukan fuzzy.</p><p>Gunakan Editor untuk mengubah medan. Tombol ulang memulihkan skenario awal dan membuang suntingan. Pilih skenario Dinamis untuk melihat api menyebar.</p><p>Python menjalankan simulasi, penilaian fuzzy dan eksperimen. Setiap tab memiliki misi tersendiri. Perubahan hilang saat halaman dimuat ulang.</p><p>Desain antarmuka, ilustrasi vektor dan kode prototipe disusun dengan bantuan ChatGPT berdasarkan spesifikasi FireMind Tahap 1 dan 2.</p>')
+  modal('Panduan FireMind', '<p>Tekan <b>Mulai</b> untuk menjalankan misi atau gunakan tombol satu langkah. Pilih BFS untuk langkah tersedikit atau A* untuk biaya terendah. Pilih korban pada peta atau daftar untuk mengubah masukan fuzzy.</p><p>Gunakan Editor untuk mengubah medan. Tombol ulang memulihkan skenario awal dan membuang suntingan. Pilih skenario Dinamis untuk melihat api menyebar.</p><p>Python menjalankan simulasi, penilaian fuzzy dan eksperimen. Setiap tab memiliki misi tersendiri. Perubahan hilang saat halaman dimuat ulang.</p><p><b>Pintasan</b> · Spasi untuk mulai atau jeda, N untuk satu langkah, Ctrl+Z dan Ctrl+Y untuk menyunting. Gunakan tombol panah dan Enter saat peta mendapat fokus.</p><p>Ikon mata menampilkan simpul yang diperiksa. Ikon lapisan menandai bahaya medan dengan warna merah. Pilih sel untuk melihat biaya dan bahaya.</p>')
 };
 
 
@@ -76,7 +78,7 @@ ${[12,35,58,81,104].map(x=>`<circle cx="${x}" cy="20" r="9" fill="url(#steel)" s
 <use href="#track" transform="translate(58 118) skewY(-10)"/>
 <path d="M48 119l13-11 109-20 20 9-129 24Z" fill="url(#paint)" stroke="#ff9948"/><path d="M48 119l13 2 129-24v5L58 126Z" fill="#974324"/>
 <path d="M89 67V28" stroke="#8796a5" stroke-width="3"/><path d="M89 33V19" stroke="#b7c4d4" stroke-width="1.5"/>
-<path d="M111 61V49h20v12" fill="#293749"/><rect x="113" y="42" width="16" height="12" rx="4" fill="#ff5335"/><rect x="116" y="44" width="7" height="7" rx="2" fill="#ffc090"/>
+<path d="M111 61V49h20v12" fill="#293749"/><rect class="beacon" x="113" y="42" width="16" height="12" rx="4" fill="#ff5335"/><rect x="116" y="44" width="7" height="7" rx="2" fill="#ffc090"/>
 <ellipse cx="157" cy="64" rx="29" ry="10" fill="#202733"/><ellipse cx="157" cy="60" rx="26" ry="9" fill="url(#steel)"/>
 <path d="M140 61V42l13-10 18 3 6 22-12 9h-18Z" fill="url(#paint)" stroke="#bc4c1e"/>
 <g transform="rotate(-16 158 42)"><rect x="154" y="33" width="73" height="17" rx="4" fill="url(#steel)" stroke="#0f1722"/><rect x="173" y="31" width="24" height="21" rx="4" fill="url(#paint)"/><path d="M180 32v20m8-20v20" stroke="#a93f0b" stroke-width="3"/><rect x="218" y="29" width="20" height="25" rx="5" fill="url(#steel)"/><ellipse cx="237" cy="41" rx="7" ry="12" fill="#121a25" stroke="#718091" stroke-width="3"/></g>

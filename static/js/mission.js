@@ -10,6 +10,7 @@ const coord = k => '(' + xy(k).join(', ') + ')'
 const dist = (a,b) => Math.abs(a%25 - b%25) + Math.abs(Math.floor(a/25) - Math.floor(b/25))
 const near = k => [k-25, k+1, k+25, k-1].filter(j => j >= 0 && j < 625 && dist(k,j) === 1)
 
+let revision, danger, totals
 let grid, victims, fire, smoke, pos, time, battery, water, load, log, plan, ranked, costs
 let running = false, timer, rate = 1, method = 'A*', scene = 0, page = 0
 let tool = '#', inspect = false, heat = false, selected = 3, ended = '', results = []
@@ -19,9 +20,18 @@ const cost = k => costs[k]
 const saved = () => victims.filter(v => v.state === 'Selamat').length
 
 async function post(path, data = {}) {
-  const response = await fetch('/api/' + path, {
-    method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)
-  })
+  let response
+  try {
+    response = await fetch('/api/' + path, {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data)
+    })
+  } catch {
+    $('connection').textContent = 'Koneksi gagal'
+    $('connection').className = 'connection hot'
+    throw new Error('Flask tidak dapat dijangkau. Periksa server lalu coba lagi.')
+  }
+  $('connection').textContent = 'Terhubung'
+  $('connection').className = 'connection online'
   if (!response.headers.get('content-type')?.includes('application/json')) {
     throw new Error('Server tidak mengembalikan data simulasi.')
   }
@@ -31,7 +41,7 @@ async function post(path, data = {}) {
 }
 
 function sync(state) {
-  ({grid, victims, fire, smoke, pos, time, battery, water, log, plan,
+  ({revision, danger, totals, grid, victims, fire, smoke, pos, time, battery, water, log, plan,
     ranked, costs, method, ended} = state)
   load = state.cargo ? victims[state.cargo - 1] : null
   if (plan?.victim) plan.v = victims[plan.victim - 1]
@@ -39,18 +49,30 @@ function sync(state) {
 }
 
 // Serialisasi mencegah balapan antara tombol jeda, langkah, sunting dan ulang.
-function send(action, args = {}) {
+function send(action, args = {}, historyMode = 'add') {
   pending = pending.then(async () => {
     const start = action === 'reset'
+    if (action === 'edit' && historyMode === 'add' && args.symbol === grid[args.cell]) return false
+    if (action === 'edit' && historyMode !== 'add') {
+      const source = historyMode === 'undo' ? edits : redos
+      const last = source.at(-1)
+      if (!last) return false
+      args = {cell:last.cell, symbol:historyMode === 'undo' ? last.before : last.after}
+    }
     const response = start ? await post('missions', args) :
       await post('missions/' + missionId, {action, ...args})
     if (start) {
       missionId = response.id
-      results = []
+      cursor = E
     }
+    if (start || action === 'step') {
+      edits.length = redos.length = 0
+      animateStep(start ? null : pos, response.state)
+    }
+    if (action === 'edit') rememberEdit(args, historyMode)
     sync(response.state)
     if (action === 'inputs' || action === 'restore') page = 0
-    if (action === 'step' && page < 2) refresh()
+    if (['edit','step'].includes(action) && page < 2) refresh()
     else render()
     return true
   }).catch(error => {
@@ -70,11 +92,11 @@ function reset() {
 function pauseMission() {
   clearInterval(timer)
   running = false
-  if ($('play')) buttons()
+  if ($('play') && grid) buttons()
 }
 
 function play() {
-  if (ended) return
+  if (ended) return reset()
   if (running) return pauseMission()
   running = true
   timer = setInterval(tick, 1000 / rate)

@@ -45,6 +45,17 @@ class SimulationTests(unittest.TestCase):
         m.step()
         self.assertNotEqual(m.pos, blocked)
 
+    def test_initial_edit_atomic(self):
+        m = Mission(CONFIG)
+        for point in [(3, 4), (5, 4), (4, 3)]:
+            m.edit(point, "#")
+        before = m.revision
+        with self.assertRaisesRegex(ValueError, "terisolasi"):
+            m.edit((4, 5), "#")
+        self.assertEqual(m.revision, before)
+        self.assertEqual(m.cells[4, 5], ".")
+        self.assertTrue(m.route(m.home, (4, 4)).path)
+
     def test_one_extinguish_restores_station_route(self):
         m = Mission(CONFIG)
         m.pos = (2, 12)
@@ -55,6 +66,7 @@ class SimulationTests(unittest.TestCase):
         m.decide()
         self.assertEqual(m.plan.action, "fire")
         m.step()
+        self.assertEqual((m.moves, m.travel_cost, m.extinguished), (0, 0, 1))
         self.assertEqual(m.water, 90)
         self.assertEqual(m.cells[3, 12], "~")
         self.assertEqual(m.route(m.pos, (4, 12)).steps, 2)
@@ -103,6 +115,20 @@ class ApiTests(unittest.TestCase):
                         {"action": "inputs", "victim": 4, "health": 0, "danger": 90},
                         {"action": "method", "method": "DFS"}):
             self.assertEqual(self.client.post(first, json=invalid).status_code, 400)
+
+    def test_live_metrics(self):
+        new = self.client.post("/api/missions", json={}).json
+        url = "/api/missions/" + new["id"]
+        start = new["state"]
+        self.assertEqual(start["totals"]["cost"], 0)
+        for v in start["victims"]:
+            self.assertEqual(v["d"], start["danger"][v["k"]])
+        step = self.client.post(url, json={"action": "step"}).json["state"]
+        self.assertEqual(step["totals"]["moves"], 1)
+        self.assertEqual(step["totals"]["cost"], start["costs"][step["pos"]])
+        edit = self.client.post(url, json={"action": "edit", "cell": 109, "symbol": "#"}).json["state"]
+        self.assertGreater(edit["revision"], step["revision"])
+        self.assertEqual(edit["totals"], step["totals"])
 
     def test_lab_and_experiment(self):
         api = self.client

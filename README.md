@@ -2,7 +2,7 @@
 
 Simulasi robot pemadam kebakaran otonom berbasis web menggunakan algoritma BFS, A*, dan Logika Fuzzy untuk pencarian jalur, penyebaran api, dan penentuan prioritas evakuasi korban. Tugas Besar Praktikum Kecerdasan Buatan.
 
-**Tahap 5 · Algoritma Python.** Flask menangani keadaan misi, pemilihan target, perencanaan rute dan pengukuran waktu. Browser mengirimkan aksi serta menampilkan respons di Canvas. Jalankan `app.py` untuk menggunakan versi ini. Berkas HTML dalam `docs/` tetap merupakan prototipe mandiri Tahap 3.
+**Tahap 6 · Website dan simulasi interaktif.** Flask menangani keadaan misi, pemilihan target, perencanaan rute dan pengukuran waktu. Browser mengirimkan aksi serta menampilkan respons di Canvas. Jalankan `app.py` untuk menggunakan versi ini. Berkas HTML dalam `docs/` tetap merupakan prototipe mandiri Tahap 3.
 
 ## Menjalankan di Windows
 
@@ -29,6 +29,21 @@ Buka [FireMind di komputer ini](http://127.0.0.1:5000/). Alamat tersebut hanya m
 4. Pilih korban untuk mencoba dua masukan di **Lab algoritma**. Periksa grafik dan aturan aktif sebelum menekan **Terapkan ke simulasi**.
 5. Pada **Eksperimen**, tekan **Jalankan uji**. Dengan konfigurasi bawaan, kasus P4 menunjukkan enam langkah berbiaya 11 untuk BFS dan delapan langkah berbiaya 8 untuk A*. Hasil dapat diekspor sebagai CSV.
 6. Untuk melihat penyebaran api, pilih **Gedung A · Dinamis**. Pada konfigurasi bawaan, api pertama menyebar ke (2,3) pada detik ketiga.
+
+## Membaca dasbor
+
+- **Peta** menampilkan gerakan robot, arah rute, api dan penyemprotan air. Arahkan kursor atau sentuh sel untuk membaca koordinat dan biaya. Ikon lapisan menampilkan bahaya medan dengan warna merah. Nilai bahaya manual di lab hanya memengaruhi skor korban tersebut. Gerakan animasi mengikuti pengaturan pengurangan gerak di perangkat.
+- **Pencarian rute** menunjukkan sisa langkah, biaya dan simpul untuk target aktif. **Statistik** menampilkan total langkah dan biaya yang telah ditempuh, jumlah isi ulang serta sel yang dipadamkan. Menjemput, menurunkan dan mengisi ulang menghabiskan waktu tanpa menambah langkah.
+- **Editor peta** menyimpan riwayat suntingan saat jeda. Sebelum detik pertama, editor juga memeriksa konektivitas korban dan stasiun serta keberadaan minimal satu api. Langkah simulasi berikutnya atau pengulangan misi menghapus riwayat suntingan.
+- **Lab algoritma** memperlihatkan derajat keanggotaan, kekuatan aturan, agregasi dan skor. Contoh **Kritis** mengatur kesehatan ke 10 dan bahaya ke 90. Pada misi baru, terapkan contoh ini ke korban 4 untuk melihat perubahan target dari korban 8 ke korban 4.
+- **Eksperimen** membandingkan jalur pada dua peta dengan skala yang sama. Pilih P1–P5 dan ganti metrik antara biaya, langkah, simpul atau waktu. Label PY05 pada tabel dan CSV mengacu pada konfigurasi algoritma Tahap 5.
+
+| Pintasan | Fungsi |
+|---|---|
+| Spasi | Mulai atau jeda ketika fokus berada di luar tombol dan isian |
+| N | Maju satu detik saat dijeda |
+| Panah dan Enter | Pindah dan pilih sel ketika peta mendapat fokus |
+| Ctrl+Z dan Ctrl+Y | Urungkan dan ulangi perubahan di editor |
 
 ## Susunan proyek
 
