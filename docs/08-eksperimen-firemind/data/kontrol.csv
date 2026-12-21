@@ -1,0 +1,7 @@
+kasus,metode,tujuan,langkah,biaya,simpul,rute
+Lorong,BFS,"(4, 0)",4,25,8,"(0,0) > (1,0) > (2,0) > (3,0) > (4,0)"
+Lorong,A*,"(4, 0)",6,6,7,"(0,0) > (0,1) > (1,1) > (2,1) > (3,1) > (4,1) > (4,0)"
+Identik,BFS,"(0, 0)",0,0,1,"(0,0)"
+Identik,A*,"(0, 0)",0,0,1,"(0,0)"
+Terisolasi,BFS,"(2, 0)",,,1,
+Terisolasi,A*,"(2, 0)",,,1,

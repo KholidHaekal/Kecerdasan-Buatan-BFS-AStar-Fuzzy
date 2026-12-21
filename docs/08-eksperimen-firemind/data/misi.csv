@@ -1,0 +1,9 @@
+peta,kapasitas,mode,selamat,gugur,detik,langkah,biaya,perjalanan,ganda,isi_ulang,padam,cegah,sisa_api,langkah_BFS,langkah_AStar,akhir
+Acuan,2,BFS,8,0,228,207,239,5,3,2,3,0,0,207,0,Berhasil · Semua target ditangani
+Acuan,2,A*,8,0,244,223,254,6,2,2,3,0,0,0,223,Berhasil · Semua target ditangani
+Acuan,1,BFS,8,0,289,267,301,8,0,3,3,0,0,267,0,Berhasil · Semua target ditangani
+Acuan,1,A*,8,0,272,251,282,8,0,2,3,0,0,0,251,Berhasil · Semua target ditangani
+Dinamis,2,BFS,6,2,597,475,1121,4,2,10,97,3,0,475,0,Berhasil sebagian · Semua target ditangani
+Dinamis,2,A*,6,2,587,465,1051,4,2,10,97,3,0,0,465,Berhasil sebagian · Semua target ditangani
+Dinamis,1,BFS,6,2,600,484,1080,6,0,10,91,3,6,484,0,Berhasil sebagian · Batas waktu tercapai
+Dinamis,1,A*,6,2,600,478,1055,6,0,11,96,3,1,0,478,Berhasil sebagian · Batas waktu tercapai

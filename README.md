@@ -2,7 +2,9 @@
 
 Simulasi robot pemadam kebakaran otonom berbasis web menggunakan algoritma BFS, A*, dan Logika Fuzzy untuk pencarian jalur, penyebaran api, dan penentuan prioritas evakuasi korban. Tugas Besar Praktikum Kecerdasan Buatan.
 
-**Tahap 7 · Integrasi dan optimalisasi rover.** Flask menangani keadaan misi, pemilihan target, perencanaan rute dan pengukuran waktu. Browser mengirimkan aksi serta menampilkan respons di Canvas. Jalankan `app.py` untuk menggunakan versi ini. Berkas HTML dalam `docs/` tetap merupakan prototipe mandiri Tahap 3.
+**Tahap 8 · [Pengujian dan eksperimen formal](docs/08-eksperimen-firemind/README.md).** Hasil mencakup 100 pencarian, 18 kombinasi Fuzzy, bukti perubahan rute dan delapan misi lengkap. Tersedia tabel, grafik, data mentah dan analisis untuk Bab III dan IV.
+
+Flask menangani keadaan misi, pemilihan target, perencanaan rute dan pengukuran waktu. Browser mengirimkan aksi serta menampilkan respons di Canvas. Jalankan `app.py` untuk menggunakan versi ini. Berkas HTML dalam `docs/` tetap merupakan prototipe mandiri Tahap 3.
 
 ## Menjalankan di Windows
 
@@ -109,6 +111,16 @@ Hentikan aplikasi, simpan perubahan dalam berkas JSON, lalu jalankan ulang. Jika
 
 Jalankan pengujian dengan peta bawaan. Satu pengujian memeriksa kesamaan peta dengan rancangan Tahap 2. Pengujian Flask memakai klien internal sehingga tidak perlu menyalakan server terlebih dahulu.
 
+### Mengulang eksperimen formal
+
+Dari akar proyek, gunakan konfigurasi bawaan dan jalankan perintah berikut tanpa menyalakan Flask.
+
+```powershell
+.\.venv\Scripts\python.exe -m experiments.formal
+```
+
+[Skrip Tahap 8](experiments/formal.py) menghasilkan tujuh CSV dan tiga grafik PNG di `build/eksperimen/`. Hasil pengukuran yang dianalisis tetap tersedia di [docs/08-eksperimen-firemind](docs/08-eksperimen-firemind/README.md). Waktu komputasi bisa berubah saat diukur ulang.
+
 ## Pustaka dan acuan
 
 [requirements.txt](requirements.txt) mencantumkan versi Flask, NumPy, SciPy, Scikit-Fuzzy, Matplotlib, Packaging dan NetworkX. Implementasi pencarian menggunakan pustaka standar Python. NetworkX hanya digunakan pada pengujian pembanding. Scikit-Fuzzy digunakan untuk fungsi keanggotaan dan centroid.
@@ -117,4 +129,4 @@ Jalankan pengujian dengan peta bawaan. Satu pengujian memeriksa kesamaan peta de
 - [Perancangan sistem](docs/02-perancangan-sistem-firemind.md)
 - [Prototipe mandiri](docs/03-prototipe-ui-ux-firemind.html) dapat diunduh dan dibuka tanpa server. Perubahan konfigurasi Flask berlaku pada aplikasi di `app.py`.
 
-Acuan proyek mencakup modul praktikum BFS, A*, Fuzzifikasi, panduan tugas besar dan arahan asprak. ChatGPT membantu menyusun rancangan, prototipe, implementasi Python dan JavaScript, dokumentasi serta pengujian algoritma, integrasi dan optimalisasi keputusan rover Tahap 7. Daftar sumber dan cakupan bantuan AI akan diperbarui sesuai implementasi akhir.
+Acuan proyek mencakup modul praktikum BFS, A*, Fuzzifikasi, panduan tugas besar dan arahan asprak. ChatGPT membantu menyusun rancangan, prototipe, implementasi Python dan JavaScript, dokumentasi serta pengujian algoritma, integrasi dan optimalisasi keputusan rover Tahap 7. Pada Tahap 8, ChatGPT melalui Codex membantu menyusun dan menjalankan eksperimen, membuat grafik, memeriksa data dan menulis analisis. Daftar sumber dan cakupan bantuan AI akan diperbarui sesuai implementasi akhir.
