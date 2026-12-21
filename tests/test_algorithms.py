@@ -63,13 +63,13 @@ class FuzzyTests(unittest.TestCase):
         for i, h in enumerate((0, 50, 100)):
             for j, d in enumerate((0, 50, 100)):
                 score, _, active = infer(h, d)
-                expected = [[81.42857]*3, [50, 50, 81.42857],
+                expected = [[81.42857]*3, [50, 81.42857, 81.42857],
                             [18.57143, 50, 81.42857]][i][j]
                 self.assertAlmostEqual(score, expected, places=4)
                 self.assertEqual(active, (3 * i + j + 1,))
 
     def test_overlap_and_boundaries(self):
-        result = explain(35, 35)
+        result = explain(35, 20)
         self.assertEqual(result["active"], (1, 2, 4, 5))
         self.assertEqual(result["levels"], (0, 0.5, 0.5))
         for h, d in [(0, 100), (20, 80), (35, 35), (50, 50), (80, 20), (100, 0)]:

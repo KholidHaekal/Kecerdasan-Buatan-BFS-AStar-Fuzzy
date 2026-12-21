@@ -14,7 +14,7 @@ function lab() {
  ${[['Kesehatan','h'],['Bahaya','d']].map(([t,k])=>`<div><label class="between" for="${k}">${t}<b class="mono" id="${k}Val"></b></label><input oninput="preview()" type="range" id="${k}" min="0" max="100" value="${v[k]}"></div>`).join('')}
  <div><small>Contoh masukan</small><div class="samples row">${[['Aman',90,10],['Sedang',50,50],['Kritis',10,90]].map(([name,h,d])=>`<button onclick="preset(${h},${d})">${name}</button>`).join('')}</div></div>
  <button class="primary" onclick="applyF(false)" ${ended?'disabled':''}>Terapkan ke simulasi</button><button onclick="applyF(true)" ${ended?'disabled':''}>Pulihkan nilai simulasi</button>
- <small id="manual">${v.manual!=null?'Nilai manual aktif':'Menggunakan nilai simulasi'}</small></section>
+ <small>${v.eta==null?'Api tidak diprediksi mencapai sel ini.':'BFS memperkirakan api tiba dalam '+v.eta+' detik tanpa intervensi.'}</small><small id="manual">${v.manual!=null?'Nilai manual aktif':'Menggunakan nilai simulasi'}</small></section>
  <section class="card pad"><h2>Uji perubahan target</h2><p class="copy" style="margin:12px 0">Contoh terpisah dengan dua korban berjarak sama dan kesehatan 90. Ubah bahaya untuk melihat keputusan pertama.</p><button onclick="pairTest()">Tukar bahaya 4 dan 5</button><p id="pair" class="hint" role="status"></p></section></div>
  <section class="card"><div class="cardhead">${title('chart','Fungsi keanggotaan')}</div><div id="plots"></div></section>
  <div class="stack"><section class="card pad"><div class="between"><h2>Prioritas evakuasi</h2><span class="tag">MAMDANI</span></div><div class="big mint" id="score"></div><div class="meter"><i id="scoreBar"></i></div><p class="copy" id="decision" aria-live="polite"></p></section>
@@ -64,8 +64,9 @@ async function preview() {
     ['Prioritas', score]
   ].map(([t, x], i) => `<div class="chart"><div class="between"><b>${t}</b><span class="mono">${num(x)}</span></div><svg viewBox="0 0 380 123" role="img" aria-label="Grafik ${t}"><g stroke="#364559"><path d="M28 13H368M28 54H368M28 95H368M28 13V95"/></g>
  ${i===2?'<polygon fill="#58dec039" points="28,95 '+Array.from({length:101},(_,u)=>(28+3.4*u)+','+(95-82*aggregate[u])).join(' ')+' 368,95"/>':''}
- ${['28,13 96,13 198,95','96,95 198,13 300,95','198,95 300,13 368,13'].map((p,j)=>`<polyline fill="none" points="${p}" stroke="${['#65baff','#ffc366','#ff8149'][j]}" stroke-width="2.5"/>`).join('')}
- <path stroke="white" stroke-dasharray="4 3" d="M${28+x*3.4} 5v92"/><g fill="#aab9cb" font-size="11" text-anchor="middle"><text x="11" y="18">1</text><text x="11" y="97">0</text>${[0,20,50,80,100].map(n=>`<text x="${28+3.4*n}" y="112">${n}</text>`).join('')}</g></svg><div class="between muted">${(i?names:health).map((n,j)=>`<span class="${['blue','gold','hot'][j]}">● ${n} ${num([result.health,result.danger,result.levels][i][j])}</span>`).join('')}</div></div>`).join('')
+ ${(i===1 ? ['28,13 62,13 130,95','62,95 130,13 198,13 300,95','198,95 300,13 368,13'] :
+    ['28,13 96,13 198,95','96,95 198,13 300,95','198,95 300,13 368,13']).map((p,j)=>`<polyline fill="none" points="${p}" stroke="${['#65baff','#ffc366','#ff8149'][j]}" stroke-width="2.5"/>`).join('')}
+ <path stroke="white" stroke-dasharray="4 3" d="M${28+x*3.4} 5v92"/><g fill="#aab9cb" font-size="11" text-anchor="middle"><text x="11" y="18">1</text><text x="11" y="97">0</text>${(i===1?[0,10,30,50,80,100]:[0,20,50,80,100]).map(n=>`<text x="${28+3.4*n}" y="112">${n}</text>`).join('')}</g></svg><div class="between muted">${(i?names:health).map((n,j)=>`<span class="${['blue','gold','hot'][j]}">● ${n} ${num([result.health,result.danger,result.levels][i][j])}</span>`).join('')}</div></div>`).join('')
 }
 
 async function applyF(restore) {

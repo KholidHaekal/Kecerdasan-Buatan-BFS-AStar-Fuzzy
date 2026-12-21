@@ -59,6 +59,8 @@ def load_config(folder: Path) -> dict:
     x, y = check_point(layout.get("dynamic_opening"), rows)
     if rows[y][x] != "~":
         raise ValueError("Bukaan dinamis harus berada pada lantai basah.")
+    if type(settings.get("cargo_capacity")) is not int or settings["cargo_capacity"] not in (1, 2):
+        raise ValueError("Kapasitas angkut harus 1 atau 2.")
     health = settings.get("health")
     if not isinstance(health, list) or len(health) != 8 or any(
         type(h) is not int or not 1 <= h <= 100 for h in health

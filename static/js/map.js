@@ -6,7 +6,7 @@ backdrop.width = backdrop.height = 1250
 let terrainKey, motion, frame, lastFrame = 0
 
 function animateStep(from, state) {
-  const spray = from == null ? null : fire.find(k => state.grid[k] === '~')
+  const spray = from == null ? null : state.grid.findIndex((s,k) => s === '~' && grid[k] !== '~')
   motion = from == null ? null : {from, spray, start:performance.now(), duration:Math.min(460, 950/rate)}
 }
 
@@ -100,6 +100,23 @@ function paint(now) {
     ctx = front
   }
   ctx.drawImage(backdrop, 0, 0)
+  if (heat) forecast.forEach((seconds, k) => {
+    if (!seconds || seconds > 3 * settings.fire_interval) return
+    const [x,y] = C(k)
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.rotate(Math.PI / 4)
+    ctx.strokeStyle = seconds <= settings.fire_interval ? '#fff4b6' : '#ffab6c'
+    ctx.lineWidth = 4
+    ctx.strokeRect(-11,-11,22,22)
+    ctx.restore()
+  })
+  if (plan?.spray != null) {
+    const [x,y] = C(plan.spray)
+    ctx.strokeStyle = '#72d9ff'
+    ctx.lineWidth = 5
+    ctx.strokeRect(x - 24,y - 24,48,48)
+  }
   if (inspect)
     for (let k of plan?.r.seen || []) {
       let [x, y] = C(k);
@@ -181,7 +198,7 @@ function paint(now) {
     const ease = t*t*(3-2*t)
     x = x0 + (x-x0)*ease
     y = y0 + (y-y0)*ease
-    if (motion.spray != null) {
+    if (motion.spray >= 0) {
       const [a,b] = C(motion.spray)
       line([x,y], [a,b], '#68deff', 9)
       for (let j=0; j<12; j++) {
@@ -195,7 +212,7 @@ function paint(now) {
   ctx.scale(1.17,1.17)
   const next = t < 1 && motion.from !== pos ? pos - motion.from : path[1] - pos
   const heading = ({1:1,25:2,'-1':3})[next] || 0
-  if (!load) ctx.rotate(heading*Math.PI/2)
+  if (!load.length) ctx.rotate(heading*Math.PI/2)
   for (let dx of [-27, 14]) {
     box(dx, -24, 13, 48, '#090f15', 4);
     for (let i = -19; i < 22; i += 8) box(dx + 1, i, 11, 4, '#748294', 1)
@@ -205,7 +222,10 @@ function paint(now) {
   box(-9, -15, 18, 6, '#a6f8ff', 2);
   dot(0, 9, 10, '#572c1e');
   dot(0, 9, 7, '#ffbf67');
-  if (load) label(0, 8, load.id, '#131a22', 16);
+  if (load.length) {
+    box(-18, 0, 36, 21, '#ffd18a', 6)
+    label(0, 11, load.map(v => v.id).join('+'), '#131a22', 17)
+  }
   ctx.restore()
   const focus = hoverCell ?? (document.activeElement === $('map') ? cursor : null)
   if (focus != null) {

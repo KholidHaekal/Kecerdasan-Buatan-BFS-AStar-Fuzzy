@@ -10,7 +10,7 @@ const coord = k => '(' + xy(k).join(', ') + ')'
 const dist = (a,b) => Math.abs(a%25 - b%25) + Math.abs(Math.floor(a/25) - Math.floor(b/25))
 const near = k => [k-25, k+1, k+25, k-1].filter(j => j >= 0 && j < 625 && dist(k,j) === 1)
 
-let revision, danger, totals
+let revision, danger, totals, forecast, remaining
 let grid, victims, fire, smoke, pos, time, battery, water, load, log, plan, ranked, costs
 let running = false, timer, rate = 1, method = 'A*', scene = 0, page = 0
 let tool = '#', inspect = false, heat = false, selected = 3, ended = '', results = []
@@ -41,9 +41,9 @@ async function post(path, data = {}) {
 }
 
 function sync(state) {
-  ({revision, danger, totals, grid, victims, fire, smoke, pos, time, battery, water, log, plan,
+  ({revision, danger, totals, forecast, remaining, grid, victims, fire, smoke, pos, time, battery, water, log, plan,
     ranked, costs, method, ended} = state)
-  load = state.cargo ? victims[state.cargo - 1] : null
+  load = state.cargo.map(id => victims[id-1])
   if (plan?.victim) plan.v = victims[plan.victim - 1]
   if (ended) pauseMission()
 }
@@ -61,6 +61,9 @@ function send(action, args = {}, historyMode = 'add') {
     }
     const response = start ? await post('missions', args) :
       await post('missions/' + missionId, {action, ...args})
+    if (!Array.isArray(response.state.cargo)) {
+      throw new Error('Server versi lama. Jalankan ulang FireMind untuk memuat tahap 7.')
+    }
     if (start) {
       missionId = response.id
       cursor = E

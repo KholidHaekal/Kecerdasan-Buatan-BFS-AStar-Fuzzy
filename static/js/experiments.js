@@ -5,7 +5,7 @@ const repeats = experiments.repetitions
 function experiment() {
   $('body').innerHTML = `<section class="card"><div class="between cardhead wrap"><div><h2>Perbandingan BFS dan A*</h2><p class="hint">${tests.length} pasangan titik · ${repeats} pengulangan per metode · ${2*tests.length*repeats} pencarian</p></div><div class="row wrap"><button id="csv" onclick="download()">${ic('download')} Ekspor CSV</button><button class="primary" id="runTest" onclick="run()">${ic('play')} Jalankan uji</button></div></div>
  <div class="pad copy">Peta acuan tetap terpisah dari editor. Waktu uji hanya mencakup pencarian Python dan rekonstruksi jalur.</div>
- <div id="comparison"></div><div class="between cardhead wrap"><h2>Hasil per rute</h2><small>Acuan · PY05 · Rerata ${repeats} uji</small></div><div class="tablewrap"><table><thead><tr>${['Kasus','Awal → tujuan','Metode','Langkah','Biaya','Simpul','Rerata (ms)','Rute'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody id="tt"></tbody></table></div></section>`
+ <div id="comparison"></div><div class="between cardhead wrap"><h2>Hasil per rute</h2><small>Acuan · PY07 · Rerata ${repeats} uji</small></div><div class="tablewrap"><table><thead><tr>${['Kasus','Awal → tujuan','Metode','Langkah','Biaya','Simpul','Rerata (ms)','Rute'].map(x=>'<th>'+x+'</th>').join('')}</tr></thead><tbody id="tt"></tbody></table></div></section>`
   report()
 }
 
@@ -76,7 +76,7 @@ function routeInfo(j) {
 }
 
 function download() {
-  let csv = ['skenario,versi,kasus,metode,ulangan,langkah,biaya,simpul,waktu_ms,rute', ...results.flatMap(r => r.durations.map((ns, j) => ['acuan', 'PY05', 'P' + (r.i + 1), r.m, j + 1, r.n, r.c, r.examined, (ns/1e6).toFixed(6), '"' + r.path.map(coord).join(' -> ') + '"'].join(',')))].join('\r\n')
+  let csv = ['skenario,versi,kasus,metode,ulangan,langkah,biaya,simpul,waktu_ms,rute', ...results.flatMap(r => r.durations.map((ns, j) => ['acuan', 'PY07', 'P' + (r.i + 1), r.m, j + 1, r.n, r.c, r.examined, (ns/1e6).toFixed(6), '"' + r.path.map(coord).join(' -> ') + '"'].join(',')))].join('\r\n')
   let a = document.createElement('a');
   a.download = 'FireMind-eksperimen.csv';
   a.href = URL.createObjectURL(new Blob([csv], {

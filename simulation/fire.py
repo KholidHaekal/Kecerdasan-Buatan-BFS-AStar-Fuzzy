@@ -57,3 +57,17 @@ def weights(cells, smoke, costs):
             value = max(value, costs["light_smoke"])
         result[p] = value
     return result
+
+
+def forecast(cells):
+    """Jarak dalam gelombang hingga sel terbakar, bila tidak ada intervensi."""
+    arrival = {p: 0 for p in sources(cells)}
+    queue = deque(arrival)
+    while queue:
+        p = queue.popleft()
+        for q in neighbors(p):
+            if q in arrival or cells.get(q, "#") in "#~ES":
+                continue
+            arrival[q] = arrival[p] + 1
+            queue.append(q)
+    return arrival

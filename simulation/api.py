@@ -23,22 +23,28 @@ def snapshot(m):
     if m.plan:
         r = m.plan.route
         plan = dict(name=m.plan.name, action=m.plan.action,
+                    reason=m.plan.reason, method=r.method,
+                    spray=index(m.plan.target) if m.plan.action in ("fire", "shield") else None,
                     victim=m.plan.target if m.plan.action == "pick" else None,
                     r=dict(path=list(map(index, r.path)), seen=list(map(index, r.visited)),
                            n=r.steps, c=r.cost, ms=r.duration_ns / 1e6))
     return dict(
         method=m.method, time=m.time, pos=index(m.pos), ended=m.ended,
         battery=m.battery, water=m.water, plan=plan, log=list(m.log),
-        cargo=m.cargo.id if m.cargo else None, grid=list(m.cells.values()),
+        cargo=[v.id for v in m.cargo], grid=list(m.cells.values()),
         totals=dict(moves=m.moves, cost=m.travel_cost, refills=m.refills,
-                    extinguished=m.extinguished),
+                    extinguished=m.extinguished, barriers=m.barriers,
+                    trips=m.trips, shared=m.shared_trips),
+        remaining=m.settings["time_limit"] - m.time,
+        forecast=[m.eta(p) if p in m.arrival else None for p in m.cells],
         revision=m.revision, danger=[m.danger.get(p) for p in m.cells],
         fire=sorted(map(index, m.fires)),
         smoke=[m.smoke.get(p, 0) for p in m.cells],
         costs=[m.weights.get(p) for p in m.cells],
         ranked=[v.id for v in m.ranked],
         victims=[dict(id=v.id, k=index(v.point), state=v.state, h=v.health,
-                      d=v.danger, manual=v.manual, p=v.score, active=v.active)
+                      d=v.danger, manual=v.manual, p=v.score, active=v.active,
+                      eta=m.eta(v.point) if v.point in m.arrival else None)
                  for v in m.victims],
     )
 

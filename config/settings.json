@@ -6,6 +6,7 @@
     "heavy_smoke": 5,
     "near_fire": 8
   },
+  "cargo_capacity": 2,
   "fire_interval": 3,
   "time_limit": 600,
   "battery_capacity": 100,

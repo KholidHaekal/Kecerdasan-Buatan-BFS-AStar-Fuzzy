@@ -47,7 +47,8 @@ class Mission:
         self.time = 0
         self.revision = 0
         self.moves = self.travel_cost = self.refills = self.extinguished = 0
-        self.cargo = None
+        self.cargo = []
+        self.barriers = self.shared_trips = self.trips = 0
         self.ended = ""
         self.plan = None
         self.log = deque(maxlen=40)
@@ -67,6 +68,8 @@ class Mission:
     def rebuild(self):
         self.revision += 1
         self.fires = fire.sources(self.cells)
+        self.arrival = fire.forecast(self.cells)
+        self.protection = {}
         self.smoke = fire.smoke_map(self.cells)
         self.danger = {p: fire.danger(p, self.fires, self.smoke)
                        for p, tile in self.cells.items() if tile != "#"}
@@ -82,12 +85,21 @@ class Mission:
             self.routes[key] = SEARCH[self.method](self.weights, start, goal)
         return self.routes[key]
 
-    def decide(self):
+    def eta(self, p):
+        waves = self.arrival.get(p)
+        if waves is None:
+            return inf
+        interval = self.settings["fire_interval"]
+        return max(0, waves * interval - self.time % interval)
+
+    def decide(self, before_action=False):
+        # Pada detik gelombang, aksi detik ini belum dijalankan.
+        self.offset = 0 if before_action else 1
         for v in self.victims:
             if v.state:
                 continue
             v.danger = (v.manual if v.manual is not None else
-                        self.danger[v.point])
+                        max(self.danger[v.point], max(0, 100 - 5 * self.eta(v.point))))
             result = priority(v.id, v.health, v.danger)
             v.score, v.active = result.score, result.active_rules
 
@@ -177,23 +189,33 @@ class Mission:
             self.travel_cost += self.weights[self.pos]
             self.battery -= 1
         elif task.action == "pick":
-            self.cargo = self.victims[task.target - 1]
-            self.cargo.state = "Diangkut"
-            self.record(f"Korban {self.cargo.id} dijemput.")
+            v = self.victims[task.target - 1]
+            self.cargo.append(v)
+            if len(self.cargo) == 2:
+                self.shared_trips += 1
+            v.state = "Diangkut"
+            self.record(f"Korban {v.id} dijemput.")
         elif task.action == "drop":
-            self.cargo.state = "Selamat"
-            self.record(f"Korban {self.cargo.id} selamat.")
-            self.cargo = None
+            v = self.cargo.pop(0)
+            v.state = "Selamat"
+            self.record(f"Korban {v.id} selamat.")
+            if not self.cargo:
+                self.trips += 1
         elif task.action == "refill":
             self.refills += 1
             self.refill()
             self.record("Air dan baterai terisi penuh.", "blue")
-        elif task.action == "fire":
-            self.extinguished += 1
+        elif task.action in ("fire", "shield"):
+            if task.action == "fire":
+                self.extinguished += 1
+                message = f"Api di {task.target} dipadamkan."
+            else:
+                self.barriers += 1
+                message = f"Lantai {task.target} dibasahi untuk menahan api."
             self.cells[task.target] = "~"
             self.water -= self.settings["water_per_action"]
             self.rebuild()
-            self.record(f"Api di {task.target} dipadamkan.", "blue")
+            self.record(message, "blue")
 
     def finish(self, reason):
         saved = sum(v.state == "Selamat" for v in self.victims)
@@ -201,8 +223,9 @@ class Mission:
         status = "Berhasil" if full else "Berhasil sebagian" if saved else "Gagal"
         self.ended = f"{status} · {reason}"
         self.plan = None
-        if self.cargo:
-            self.cargo.state = "Belum dievakuasi"
+        for v in self.cargo:
+            v.state = "Belum dievakuasi"
+        self.cargo.clear()
         self.record(self.ended, "hot")
 
     def step(self):
@@ -213,7 +236,7 @@ class Mission:
             self.wave()
             if self.pos in self.fires:
                 return self.finish("Robot terkena api")
-            self.decide()
+            self.decide(before_action=True)
         if not self.plan:
             if not any(self.route(self.pos, s).path for s in self.stations):
                 return self.finish("Akses stasiun terputus")
